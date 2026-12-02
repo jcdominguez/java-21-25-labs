@@ -254,7 +254,7 @@ if (shape instanceof Circle circle) {
 }
 // ... et à la fin :
 return "forme inconnue";
-```text
+```
 
 C'est ce repli le défaut : le triangle est oublié, et personne n'est prévenu. Le test le constate, la compilation non.
 
@@ -284,7 +284,7 @@ Il reste une ligne rouge : un carré de côté nul doit répondre `carré dégé
 case Square square when square.side() == 0 -> "carré dégénéré";
 case Circle circle -> "cercle de rayon " + circle.radius();
 case Square square -> "carré de côté " + square.side();
-```text
+```
 
 L'ordre décide : les `case` sont évalués de haut en bas. Placé après `case Square square`, qui recouvre déjà tous les carrés, le cas gardé serait refusé par le compilateur :
 
@@ -361,7 +361,7 @@ OK    Reconnaître un segment vertical
 ÉCHEC Reconnaître un segment réduit à un point
 ÉCHEC Reconnaître un segment oblique
 OK    Refuser ce qui n'est pas un segment
-```text
+```
 
 Le travail : récrire `describe` avec des record patterns imbriqués, en ajoutant les deux cas manquants. Un segment dont les deux extrémités coïncident est un `point unique`, un segment ni horizontal ni vertical est `oblique`.
 
@@ -707,7 +707,7 @@ Au premier lancement :
 ÉCHEC La base lit le nom déjà affecté
 OK    Refuser un nom vide
 ÉCHEC Refuser avant de construire la base
-```text
+```
 
 Les deux échecs disent la même chose sous deux angles : la base est construite trop tôt. Elle lit `nom` avant son affectation, donc `null`, et un nom invalide n'est refusé qu'une fois la base déjà construite.
 
@@ -969,7 +969,7 @@ try (var executeur = Executors.newVirtualThreadPerTaskExecutor()) {
 
 ```java
 try (var executeur = Executors.newFixedThreadPool(4)) {
-```text
+```
 
 Le test doit désormais rendre tous les résultats et passer sous son seuil d'une seconde. La durée exacte dépend du poste et de sa charge ; ce seuil pédagogique n'est pas un benchmark de production. L'ordre des résultats vient de l'ordre de lecture des `Future`, pas de l'ordre d'exécution.
 
@@ -1116,7 +1116,7 @@ Au premier lancement :
 ÉCHEC Lire l'identifiant de la requête dans chaque tâche
 OK    Ne laisser aucune liaison après le traitement
 1 vérification(s) en échec
-```text
+```
 
 Chaque tâche rend `absent:...`. La raison mérite d'être comprise avant de coder.
 
