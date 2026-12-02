@@ -4,7 +4,7 @@ Ce dépôt accompagne la formation « Nouveautés Java 21 à 25 ». Il contient 
 
 ## Commencer ici
 
-Le [Guide stagiaire](GUIDE.md) constitue le parcours principal. Il présente les notions dans l'ordre de la formation, donne les consignes détaillées et regroupe les corrigés à la fin.
+Le [Guide stagiaire](GUIDE.md) constitue le parcours principal. Il suit les TP dans l'ordre de la formation, donne les consignes détaillées, et place le corrigé de chaque TP à la fin de son chapitre.
 
 Cloner le dépôt :
 
