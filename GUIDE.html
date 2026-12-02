@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="fr" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Guide stagiaire - Nouveautés Java 21 à 25</title>
+<style>/* Palette claire : référence « Angular 18 — Guide de formation ». */
+:root{--navy:#0C2461;--blue:#1B5EBE;--blue-mid:#2E7CF6;--bg:#FFFFFF;--bg-2:#F7F9FC;--bg-3:#EFF3F8;--ink:#162033;--ink-2:#1E3248;--ink-3:#5A728A;--line:#D4E3F2;--line-2:#EFF3F8;--hero-a:#0C2461;--hero-b:#1455A4;--side-bg:#0D2B5E;--side-ink:rgba(255,255,255,.7);--side-ink-strong:#fff;--side-muted:rgba(255,255,255,.35);--side-line:rgba(255,255,255,.1);--side-hover:rgba(255,255,255,.08);--code-bg:#0A1929;--code-ink:#E0E0E0;--code-bar:rgba(255,255,255,.06);--code-bar-ink:rgba(168,207,238,.5);--code-line:rgba(255,255,255,.07);--inline-bg:#EFF3F8;--inline-ink:#1455A4;--output-bg:#F7F9FC;--pill-bg:#EBF2FD;--pill-ink:#1455A4;--pill-line:#B8D4F5;--info-bg:#EBF2FD;--info-line:#1B5EBE;--info-ink:#0C2461;--tip-bg:#E8F5EE;--tip-line:#38A169;--tip-ink:#1A4D30;--warn-bg:#FFF8E1;--warn-line:#F5C842;--warn-ink:#5A4500;--danger-bg:#FDECEA;--danger-line:#D9534F;--danger-ink:#6E1F1B;--nav-w:290px;--font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--font-mono:Consolas,Monaco,"Courier New",ui-monospace,monospace}
+/* Palette sombre : appliquée si theme=dark, ou theme=auto et OS en sombre. */
+html[data-theme=dark]{--bg:#0F1826;--bg-2:#152033;--bg-3:#1C2A40;--ink:#E4EAF3;--ink-2:#F2F5FA;--ink-3:#9FB0C6;--line:#2A3A52;--line-2:#233148;--hero-a:#0A1C46;--hero-b:#123F80;--side-bg:#0A1730;--code-bg:#060F1C;--inline-bg:#1C2A40;--inline-ink:#8FC2FF;--output-bg:#152033;--pill-bg:#1C2F52;--pill-ink:#A8CFEE;--pill-line:#2E4A78;--info-bg:#15264A;--info-line:#4F8FE8;--info-ink:#D6E6FB;--tip-bg:#12302A;--tip-line:#38A169;--tip-ink:#CDEEDB;--warn-bg:#3A2E10;--warn-line:#F5C842;--warn-ink:#FCEBB2;--danger-bg:#3D1F1D;--danger-line:#E0716C;--danger-ink:#FAD4D1}
+@media(prefers-color-scheme:dark){html[data-theme=auto]{--bg:#0F1826;--bg-2:#152033;--bg-3:#1C2A40;--ink:#E4EAF3;--ink-2:#F2F5FA;--ink-3:#9FB0C6;--line:#2A3A52;--line-2:#233148;--hero-a:#0A1C46;--hero-b:#123F80;--side-bg:#0A1730;--code-bg:#060F1C;--inline-bg:#1C2A40;--inline-ink:#8FC2FF;--output-bg:#152033;--pill-bg:#1C2F52;--pill-ink:#A8CFEE;--pill-line:#2E4A78;--info-bg:#15264A;--info-line:#4F8FE8;--info-ink:#D6E6FB;--tip-bg:#12302A;--tip-line:#38A169;--tip-ink:#CDEEDB;--warn-bg:#3A2E10;--warn-line:#F5C842;--warn-ink:#FCEBB2;--danger-bg:#3D1F1D;--danger-line:#E0716C;--danger-ink:#FAD4D1}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.65}a{color:var(--blue)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue-mid);outline-offset:2px}
+/* Barre latérale */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--nav-w);overflow-y:auto;background:var(--side-bg);color:var(--side-ink);padding:0 0 40px;font-size:12.5px}.brand{display:flex;flex-direction:column;gap:2px;padding:16px 20px;border-bottom:1px solid var(--side-line);margin-bottom:8px}.brand-kicker{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--side-muted);font-weight:700}.brand-name{color:var(--side-ink-strong);font-size:14px;font-weight:600;line-height:1.3;letter-spacing:.02em}.brand-sub{color:var(--side-ink);font-size:12px}.theme-toggle{margin-top:12px;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:var(--side-ink);font:600 11px var(--font-body);letter-spacing:.04em;padding:4px 10px 4px 6px;cursor:pointer;transition:color .15s,border-color .15s}.theme-toggle:hover{color:var(--side-ink-strong);border-color:rgba(255,255,255,.5)}.theme-toggle-icon{width:12px;height:12px;border-radius:50%;background:linear-gradient(90deg,#fff 50%,transparent 50%);border:1.5px solid rgba(255,255,255,.7)}.nav-sec{margin:0;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.07)}.nav-sec:last-child{border-bottom:0}.nav-sec summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 20px}.nav-sec summary::-webkit-details-marker{display:none}.nav-sec summary::before{content:"";width:0;height:0;border:4px solid transparent;border-left:5px solid var(--side-muted);transition:transform .15s;flex-shrink:0}.nav-sec[open] summary::before{transform:rotate(90deg)}.nav-sec summary a{color:var(--side-muted);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}.nav-sec summary a:hover,.nav-sec summary a.active{color:var(--side-ink-strong)}.nav-sec ul{list-style:none;margin:0;padding:0}.nav-sec li a{display:block;padding:6px 20px 6px 33px;color:var(--side-ink);text-decoration:none;line-height:1.35;transition:background .15s,color .15s}.nav-sec li a:hover{background:var(--side-hover);color:var(--side-ink-strong)}.sidebar li a.active{background:var(--side-hover);color:var(--side-ink-strong);box-shadow:inset 3px 0 0 var(--blue-mid)}.nav-toggle{display:none;position:fixed;top:12px;right:12px;z-index:20;background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 14px;font:600 13px var(--font-body);cursor:pointer}
+/* Contenu */
+.content{margin-left:var(--nav-w);padding:0 0 80px}.masthead{background:linear-gradient(135deg,var(--hero-a) 0%,var(--hero-b) 100%);padding:56px 32px 48px;text-align:center;margin-bottom:40px}.eyebrow{display:inline-block;background:rgba(255,255,255,.15);color:rgba(255,255,255,.9);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:6px 16px;border-radius:20px;margin:0 0 20px}.title{color:#fff;font-size:2rem;font-weight:700;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}.lede{color:rgba(255,255,255,.72);font-size:15px;margin:0 auto;max-width:60ch}.chapter,.preface{max-width:880px;margin-left:auto;margin-right:auto;padding-left:32px;padding-right:32px}.chapter>*{max-width:100%}
+/* Chapitre (h1) et sections (h2) */
+.chapter-header{margin:48px 0 20px;display:flex;align-items:center;gap:16px}.chapter:first-of-type .chapter-header{margin-top:0}.chapter-header::after{content:"";flex:1;height:1px;background:var(--line)}.chapter-pill{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 18px;border-radius:20px;white-space:nowrap;background:var(--pill-bg);color:var(--pill-ink);border:1px solid var(--pill-line)}h1.chapter-title{font-size:1.05rem;font-weight:600;color:var(--pill-ink);margin:0;line-height:1.3}.section{margin:0 0 36px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}.section-header{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--bg-2)}.section-header h2{font-size:16px;font-weight:600;color:var(--ink-2);margin:0;flex:1;line-height:1.35}.section-body{padding:24px}.section-body>:first-child{margin-top:0}.section-body>:last-child{margin-bottom:0}
+h3{font-size:14px;font-weight:600;color:var(--ink-2);margin:20px 0 8px}h4{font-size:13px;font-weight:600;color:var(--ink-2);margin:16px 0 6px}p{margin:0 0 12px}ul,ol{padding-left:24px;margin:0 0 12px}li{margin:3px 0}strong{font-weight:600;color:var(--ink-2)}hr{border:0;border-top:1px solid var(--line);margin:24px 0}code{font-family:var(--font-mono);font-size:12.5px;background:var(--inline-bg);color:var(--inline-ink);padding:.15em .45em;border-radius:4px;border:1px solid var(--line)}img{max-width:100%;height:auto}blockquote{margin:0 0 12px;padding:8px 16px;border-left:4px solid var(--line);color:var(--ink-3)}
+/* Blocs de code */
+.code-block{background:var(--code-bg);border-radius:6px;overflow:hidden;margin:16px 0;font-size:13px}.code-block-title{background:var(--code-bar);padding:6px 10px 6px 16px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--code-bar-ink);border-bottom:1px solid var(--code-line);display:flex;align-items:center;gap:8px}.dots{display:flex;gap:5px}.dot{width:10px;height:10px;border-radius:50%}.dot-r{background:#FF5F57}.dot-y{background:#FFBD2E}.dot-g{background:#28CA42}.code-lang{flex:1}.copy-button{border:1px solid rgba(255,255,255,.15);border-radius:4px;background:transparent;color:rgba(255,255,255,.6);font:600 10px var(--font-body);letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;cursor:pointer;transition:color .15s,border-color .15s}.copy-button:hover{color:#fff;border-color:rgba(255,255,255,.5)}pre{margin:0;padding:14px 20px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.75;color:var(--code-ink)}pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}pre.cmd code::before{content:"$ ";color:rgba(255,255,255,.35);user-select:none}.code-block.mermaid-block{background:var(--bg-2);border:1px solid var(--line)}.code-block.mermaid-block .code-block-title{background:var(--bg-3);color:var(--ink-3);border-bottom-color:var(--line)}.code-block.mermaid-block .copy-button{color:var(--ink-3);border-color:var(--line)}.code-block.mermaid-block .copy-button:hover{color:var(--ink);border-color:var(--ink-3)}pre.mermaid{text-align:center;color:var(--ink)}.output-shell{margin:16px 0}pre.output{background:var(--output-bg);border:1px dashed var(--line);border-left:3px dashed var(--ink-3);border-radius:6px;color:var(--ink);padding-top:30px;position:relative;font-size:12.5px}pre.output::before{content:"Sortie";position:absolute;top:7px;left:14px;font:600 10px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);user-select:none}
+/* Coloration (thème sombre, le bloc de code l'est toujours) */
+.hljs-comment,.hljs-quote{color:#4D7FA8;font-style:italic}.hljs-keyword,.hljs-selector-tag,.hljs-subst{color:#FF9580}.hljs-string,.hljs-doctag,.hljs-regexp{color:#A5D6A7}.hljs-number,.hljs-literal,.hljs-variable,.hljs-template-variable{color:#79C0FF}.hljs-title,.hljs-section,.hljs-selector-id{color:#FFB84D}.hljs-attr,.hljs-attribute,.hljs-name,.hljs-tag{color:#79C0FF}.hljs-built_in,.hljs-type,.hljs-symbol,.hljs-bullet{color:#FFB84D}.hljs-meta{color:#E3B341}.hljs-addition{color:#7EE787}.hljs-deletion{color:#FFA198}
+/* Tableaux */
+.table-wrap{overflow-x:auto;margin:16px 0}table{width:100%;border-collapse:collapse;font-size:13.5px}th{background:var(--bg-3);color:var(--ink-2);font-weight:600;text-align:left;padding:9px 14px;border:1px solid var(--line);font-size:12px;letter-spacing:.03em;text-transform:uppercase}td{padding:8px 14px;border:1px solid var(--line);color:var(--ink-3);vertical-align:top;font-variant-numeric:tabular-nums}tr:nth-child(even) td{background:var(--bg-2)}input[type=checkbox]{accent-color:var(--blue);margin-right:6px}li:has(>input[type=checkbox]){list-style:none;margin-left:-22px}
+/* Callouts */
+.callout{border-left:4px solid var(--line);border-radius:0 4px 4px 0;padding:12px 16px;margin:16px 0;font-size:13.5px;line-height:1.6}.callout>:last-child{margin-bottom:0}.callout-head{font-weight:600;margin:0 0 4px}.callout-kind{font-weight:600}.callout-kind::after{content:" :"}.callout-title{font-weight:600}.callout-kind+.callout-title{margin-left:4px}.callout p{margin:0 0 8px}.callout .code-block{margin:10px 0}.callout.note{background:var(--info-bg);border-left-color:var(--info-line);color:var(--info-ink)}.callout.tip,.callout.important{background:var(--tip-bg);border-left-color:var(--tip-line);color:var(--tip-ink)}.callout.warning{background:var(--warn-bg);border-left-color:var(--warn-line);color:var(--warn-ink)}.callout.caution{background:var(--danger-bg);border-left-color:var(--danger-line);color:var(--danger-ink)}.callout strong,.callout h3,.callout h4{color:inherit}
+/* Écrans étroits */
+@media(max-width:900px){.sidebar{transform:translateX(-100%);transition:transform .2s;z-index:10;width:min(320px,88vw)}.sidebar.open{transform:none;box-shadow:0 0 0 100vw rgba(0,0,0,.45)}.nav-toggle{display:block}.content{margin-left:0;padding-bottom:60px}.masthead{padding:64px 16px 36px}.chapter,.preface{padding-left:16px;padding-right:16px}.title{font-size:1.5rem}.section-header{padding:12px 16px}.section-body{padding:16px}.chapter-header{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sidebar,.nav-sec summary::before,.nav-sec li a,.copy-button,.theme-toggle{transition:none}}
+</style>
+</head>
+<body>
+<button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="sidebar">☰ Plan</button>
+<nav class="sidebar" id="sidebar" aria-label="Plan du Guide">
+  <div class="brand"><span class="brand-kicker">Formation</span><span class="brand-name">Java 21 à 25</span><span class="brand-sub">Guide stagiaire</span><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre thème clair et sombre"><span class="theme-toggle-icon" aria-hidden="true"></span><span class="theme-toggle-label"></span></button></div>
+  <details class="nav-sec" open><summary><a href="#avant-de-commencer">Avant de commencer</a></summary><ul><li><a href="#ce-dont-vous-avez-besoin">Ce dont vous avez besoin</a></li><li><a href="#le-rituel-des-exercices">Le rituel des exercices</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---préparer-son-poste">TP - Préparer son poste</a></summary><ul><li><a href="#récupérer-le-code">Récupérer le code</a></li><li><a href="#les-trois-commandes-git-dont-vous-aurez-besoin">Les trois commandes Git dont vous aurez besoin</a></li><li><a href="#ouvrir-le-projet-dans-intellij">Ouvrir le projet dans IntelliJ</a></li><li><a href="#lancer-un-premier-test">Lancer un premier test</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---pattern-matching-pour-switch">TP - Pattern matching pour switch</a></summary><ul><li><a href="#étape-1-lire-le-test-avant-le-code">Étape 1, lire le test avant le code</a></li><li><a href="#étape-2-la-hiérarchie-fermée">Étape 2, la hiérarchie fermée</a></li><li><a href="#étape-3-du-if-instanceof-au-switch">Étape 3, du if instanceof au switch</a></li><li><a href="#étape-4-un-cas-particulier-avant-le-cas-général">Étape 4, un cas particulier avant le cas général</a></li><li><a href="#étape-5-constater-ce-que-le-filet-protège">Étape 5, constater ce que le filet protège</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---record-patterns">TP - Record patterns</a></summary><ul><li><a href="#corrigé---tp---record-patterns">Corrigé - TP - Record patterns</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---collections-séquencées">TP - Collections séquencées</a></summary><ul><li><a href="#corrigé---tp---collections-séquencées">Corrigé - TP - Collections séquencées</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---javadoc-markdown">TP - Javadoc Markdown</a></summary><ul><li><a href="#corrigé---tp---javadoc-markdown">Corrigé - TP - Javadoc Markdown</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---fichiers-source-compacts">TP - Fichiers source compacts</a></summary><ul><li><a href="#corrigé---tp---fichiers-source-compacts">Corrigé - TP - Fichiers source compacts</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---imports-de-modules">TP - Imports de modules</a></summary><ul><li><a href="#corrigé---tp---imports-de-modules">Corrigé - TP - Imports de modules</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---corps-de-constructeurs-flexibles">TP - Corps de constructeurs flexibles</a></summary><ul><li><a href="#corrigé---tp---corps-de-constructeurs-flexibles">Corrigé - TP - Corps de constructeurs flexibles</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---stream-gatherers">TP - Stream Gatherers</a></summary><ul><li><a href="#regrouper-sans-quitter-le-stream">Regrouper sans quitter le Stream</a></li><li><a href="#utiliser-les-opérations-fournies">Utiliser les opérations fournies</a></li><li><a href="#garder-le-premier-relevé-de-chaque-capteur">Garder le premier relevé de chaque capteur</a></li><li><a href="#corrigé---tp---stream-gatherers">Corrigé - TP - Stream Gatherers</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---threads-virtuels">TP - Threads virtuels</a></summary><ul><li><a href="#corrigé---tp---threads-virtuels">Corrigé - TP - Threads virtuels</a></li></ul></details>
+<details class="nav-sec" open><summary><a href="#tp---scoped-values">TP - Scoped Values</a></summary><ul><li><a href="#comprendre-avant-de-passer-aux-tâches-concurrentes">Comprendre avant de passer aux tâches concurrentes</a></li><li><a href="#solution-1-threadlocal-enregistrer-puis-retirer">Solution 1 : ThreadLocal, enregistrer puis retirer</a></li><li><a href="#solution-2-scoped-values-limiter-la-liaison-à-lappel">Solution 2 : Scoped Values, limiter la liaison à l&#39;appel</a></li><li><a href="#comparer-le-même-besoin">Comparer le même besoin</a></li><li><a href="#appliquer-le-concept-à-lexercice">Appliquer le concept à l’exercice</a></li><li><a href="#corrigé---tp---scoped-values">Corrigé - TP - Scoped Values</a></li></ul></details>
+</nav>
+<main class="content">
+  <header class="masthead"><p class="eyebrow">Guide stagiaire</p><h1 class="title">Nouveautés Java 21 à 25</h1><p class="lede">Guide à suivre pendant la séance ou à rejouer seul ensuite. Il présente les mécanismes dans l&#39;ordre de la formation et porte les manipulations de chaque TP, avec le code à copier dans l&#39;étape qui l&#39;emploie ; quand un TP fait écrire le code, son corrigé se trouve à la fin du chapitre.</p></header>
+  <section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="avant-de-commencer">Avant de commencer</h1></div><div class="section"><div class="section-header"><h2 id="ce-dont-vous-avez-besoin">Ce dont vous avez besoin</h2></div><div class="section-body">
+<p>Un JDK 25 installé, un éditeur capable d&#39;ouvrir des sources Java, et Git.</p>
+<p>Vérifiez votre version :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtdmVyc2lvbg==">Copier</button></div><pre class="cmd"><code>java -version</code></pre></div>
+<p>Puis :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLXZlcnNpb24=">Copier</button></div><pre class="cmd"><code>javac -version</code></pre></div>
+<p>Les deux doivent afficher une version 25. Si <code>javac</code> répond autre chose que <code>java</code>, c&#39;est que votre terminal utilise deux JDK différents : corrigez cela avant d&#39;aller plus loin, sinon les erreurs de compilation des prochaines étapes ne seront pas celles décrites ici.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="le-rituel-des-exercices">Le rituel des exercices</h2></div><div class="section-body">
+<p>Les exercices avec test contiennent <code>src/</code> et <code>test/</code>. On compile les deux ensemble, puis on lance la classe de test. <code>javadoc-markdown</code> contient seulement <code>src/</code> ; <code>fichiers-source-compacts</code> contient directement <code>Bienvenue.java</code>.</p>
+<p>Depuis la racine du dépôt, placez-vous dans le dossier du sujet, par exemple :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL3BhdHRlcm4tbWF0Y2hpbmctc3dpdGNo">Copier</button></div><pre class="cmd"><code>cd exercices/pattern-matching-switch</code></pre></div>
+<p>Compilez :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy9zaGFwZXMvKi5qYXZhIHRlc3QvdHJhaW5pbmcvc2hhcGVzLyouamF2YQ==">Copier</button></div><pre class="cmd"><code>javac -d out src/training/shapes/*.java test/training/shapes/*.java</code></pre></div>
+<p>Lancez, <strong>sans aucune option</strong> :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLnNoYXBlcy5TaGFwZURlc2NyaWJlclRlc3Q=">Copier</button></div><pre class="cmd"><code>java -cp out training.shapes.ShapeDescriberTest</code></pre></div>
+<p>Le test affiche une ligne par vérification :</p>
+<div class="output-shell"><pre class="output"><code>OK    Décrire un cercle
+ÉCHEC Décrire un triangle
+1 vérification(s) en échec</code></pre></div>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Le test est votre énoncé</span></div><p>Chaque ligne <code>ÉCHEC</code> nomme un comportement à obtenir. La consigne détaillée reste dans la séquence du Guide : certains choix de syntaxe se vérifient à la relecture. La dernière ligne annonce <code>exercice validé</code> ou <code>validé</code> selon le sujet. Relancez le test après chaque modification.</p>
+</aside>
+<p>Deux sujets n&#39;ont pas de test Java : <code>javadoc-markdown</code> se vérifie sur la documentation produite et sa source ; <code>fichiers-source-compacts</code> se vérifie par l&#39;exécution et l&#39;affichage. <code>imports-de-modules</code> possède bien un test : il faut d&#39;abord réparer ses imports pour pouvoir le compiler.</p>
+<p><strong>Avant de continuer</strong> : après une compilation en erreur, ne lancez pas <code>java -cp out ...</code> ; le dossier <code>out</code> peut contenir d&#39;anciennes classes. Corrigez, puis recompilez avec succès avant de relancer.</p>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---préparer-son-poste">TP - Préparer son poste</h1></div><div class="section"><div class="section-header"><h2 id="récupérer-le-code">Récupérer le code</h2></div><div class="section-body">
+<p>Tout le code de la formation est dans un dépôt public :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Z2l0IGNsb25lIGh0dHBzOi8vZ2l0aHViLmNvbS9qY2RvbWluZ3Vlei9qYXZhLTIxLTI1LWxhYnMuZ2l0">Copier</button></div><pre class="cmd"><code>git clone https://github.com/jcdominguez/java-21-25-labs.git</code></pre></div>
+<p>Puis placez-vous dedans :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgamF2YS0yMS0yNS1sYWJz">Copier</button></div><pre class="cmd"><code>cd java-21-25-labs</code></pre></div>
+<p>Une fois le clone fait, aucun accès réseau n&#39;est nécessaire pendant les exercices.</p>
+<p>Les commandes ci-dessous se lancent dans un terminal de type Bash ou zsh, ou Git Bash sous Windows. Le terminal fait foi si l&#39;éditeur signale une erreur différente.</p>
+<p><strong>Dossier courant</strong> : chaque chemin <code>exercices/...</code>, <code>solutions/...</code> ou <code>demos/...</code> part de la racine <code>java-21-25-labs</code>. Avant de changer de sujet, revenez à cette racine. Depuis un dossier <code>exercices/&lt;sujet&gt;</code> ou <code>solutions/&lt;sujet&gt;</code> :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgLi4vLi4=">Copier</button></div><pre class="cmd"><code>cd ../..</code></pre></div>
+<p>Pour les petits fichiers de démonstration à saisir dans le Guide, créez depuis la racine un dossier de travail distinct :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="bWtkaXIgLXAgZXNzYWlzLWd1aWRl">Copier</button></div><pre class="cmd"><code>mkdir -p essais-guide</code></pre></div>
+<p>Les classes de ces fichiers sont complètes quand il est demandé de les exécuter ; les autres blocs sont signalés comme fragments ou exemples à lire.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="les-trois-commandes-git-dont-vous-aurez-besoin">Les trois commandes Git dont vous aurez besoin</h2></div><div class="section-body">
+<p>Cette formation porte sur Java, pas sur Git. Trois commandes suffisent, les voici toutes ensemble une fois pour toutes.</p>
+<p>Récupérer le code, une seule fois :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Z2l0IGNsb25lIGh0dHBzOi8vZ2l0aHViLmNvbS9qY2RvbWluZ3Vlei9qYXZhLTIxLTI1LWxhYnMuZ2l0">Copier</button></div><pre class="cmd"><code>git clone https://github.com/jcdominguez/java-21-25-labs.git</code></pre></div>
+<p>Depuis la racine du dépôt, mettre les modifications des fichiers suivis de côté, pour les retrouver ensuite avec <code>git stash pop</code> :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Z2l0IHN0YXNo">Copier</button></div><pre class="cmd"><code>git stash</code></pre></div>
+<p>Cette commande ne sauvegarde pas les nouveaux fichiers non suivis, notamment ceux créés dans <code>essais-guide/</code>. Conservez-les séparément si nécessaire. Le stash porte sur le dépôt, même lancé depuis un sous-dossier.</p>
+<p>Repartir de l&#39;état enregistré dans l&#39;index, en <strong>jetant</strong> les modifications non indexées des fichiers suivis sous le dossier courant (sans <code>git add</code> pendant ces exercices, c&#39;est le code de départ) :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Z2l0IHJlc3RvcmUgLg==">Copier</button></div><pre class="cmd"><code>git restore .</code></pre></div>
+<aside class="callout warning"><div class="callout-head"><span class="callout-kind">Piège</span><span class="callout-title">git restore . ne demande pas confirmation</span></div><p>Cette commande écrase vos fichiers avec la version enregistrée. Tout ce que vous avez modifié sans l&#39;avoir mis de côté est perdu, sans corbeille et sans retour possible. Utilisez <code>git stash</code> si vous voulez garder votre travail.</p>
+</aside>
+<p>Depuis la racine, <code>git restore .</code> touche tous les exercices ; depuis <code>exercices/&lt;sujet&gt;</code>, seulement ce sujet. Les nouveaux fichiers non suivis ne sont pas supprimés.</p>
+<p>Vous n&#39;aurez pas besoin de changer de branche : chaque sujet a <strong>son propre dossier</strong>, et son corrigé vous attend dans <code>solutions/</code>.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="ouvrir-le-projet-dans-intellij">Ouvrir le projet dans IntelliJ</h2></div><div class="section-body">
+<p>Le dépôt n&#39;a ni Maven ni Gradle. IntelliJ n&#39;a donc aucun fichier de configuration à lire, et ne devine que partiellement.</p>
+<p><strong>Ouvrez le dossier de l&#39;exercice, pas la racine du dépôt.</strong> Chaque sujet a sa copie du code dans <code>exercices/</code> et dans <code>solutions/</code> : en ouvrant la racine, IntelliJ voit des classes en double et ne sait plus laquelle exécuter.</p>
+<p>Trois réglages à l&#39;ouverture :</p>
+<ol>
+<li><code>Project Structure</code> (Cmd+;), onglet <code>Project</code> : <code>SDK</code> sur le JDK 25 et <code>Language level</code> sur 25. Sans cela, les record patterns sont soulignés en rouge alors que le code est correct.</li>
+<li>Quand <code>src</code> existe, clic droit sur <code>src</code>, <code>Mark Directory as</code> → <code>Sources Root</code>.</li>
+<li>Quand <code>test</code> existe, clic droit sur <code>test</code>, <code>Mark Directory as</code> → <code>Test Sources Root</code>.</li>
+</ol>
+<aside class="callout warning"><div class="callout-head"><span class="callout-kind">Piège</span><span class="callout-title">Aucune flèche verte sur les classes de src, et c&#39;est voulu</span></div><p>Dans les exercices avec test, les classes métier de <code>src</code> n&#39;ont pas de <code>main</code>. Le point d&#39;entrée est la classe de test. Pour la Javadoc et le fichier source compact, utilisez leur commande dédiée ci-dessous.</p>
+</aside>
+<p>Configuration d&#39;exécution : <code>Application</code>, classe principale celle du test, aucune option VM.</p>
+<h3 id="dépannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause à vérifier</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>java</code> et <code>javac</code> annoncent des versions différentes</td>
+<td>Outils issus de JDK différents</td>
+<td>Sélectionner le même JDK 25 pour les deux, puis rouvrir le terminal</td>
+</tr>
+<tr>
+<td>Le compilateur ne trouve pas <code>src/training/...</code></td>
+<td>Mauvais dossier courant</td>
+<td>Revenir à la racine puis entrer dans le dossier indiqué par la séquence</td>
+</tr>
+<tr>
+<td>L&#39;IDE voit des classes en double</td>
+<td>Racine du dépôt ouverte avec exercices et solutions</td>
+<td>Ouvrir seulement le dossier du sujet</td>
+</tr>
+<tr>
+<td>Imports de modules : <code>cannot find symbol</code> au départ</td>
+<td>Imports volontairement retirés</td>
+<td>Ajouter l&#39;import demandé, recompiler, puis lancer le test</td>
+</tr>
+<tr>
+<td>Le test semble ignorer une modification après une erreur de compilation</td>
+<td>Anciennes classes encore présentes dans <code>out</code></td>
+<td>Obtenir une compilation réussie avant de relancer</td>
+</tr>
+</tbody></table>
+</div></div></div><div class="section"><div class="section-header"><h2 id="lancer-un-premier-test">Lancer un premier test</h2></div><div class="section-body">
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL3BhdHRlcm4tbWF0Y2hpbmctc3dpdGNo">Copier</button></div><pre class="cmd"><code>cd exercices/pattern-matching-switch</code></pre></div>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy9zaGFwZXMvKi5qYXZhIHRlc3QvdHJhaW5pbmcvc2hhcGVzLyouamF2YQ==">Copier</button></div><pre class="cmd"><code>javac -d out src/training/shapes/*.java test/training/shapes/*.java</code></pre></div>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLnNoYXBlcy5TaGFwZURlc2NyaWJlclRlc3Q=">Copier</button></div><pre class="cmd"><code>java -cp out training.shapes.ShapeDescriberTest</code></pre></div>
+<p>Vous obtenez :</p>
+<div class="output-shell"><pre class="output"><code>OK    Décrire un cercle
+OK    Décrire un carré
+OK    Décrire un rectangle
+ÉCHEC Décrire un triangle
+ÉCHEC Signaler un carré de côté nul
+2 vérification(s) en échec</code></pre></div>
+<p>Les deux lignes <code>ÉCHEC</code> sont normales : c&#39;est le TP suivant qui les fait passer. Ce qui compte ici, c&#39;est que le test se compile et se lance avec le JDK 25. Revenez à la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgLi4vLi4=">Copier</button></div><pre class="cmd"><code>cd ../..</code></pre></div>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---pattern-matching-pour-switch">TP - Pattern matching pour switch</h1></div><div class="chapter-intro">
+<p>Ce TP déroule le rituel en entier, et donne le code à chaque étape. Les TP suivants se travaillent de la même façon ; quand ils font écrire le code, leur corrigé se trouve à la fin du chapitre.</p>
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL3BhdHRlcm4tbWF0Y2hpbmctc3dpdGNo">Copier</button></div><pre class="cmd"><code>cd exercices/pattern-matching-switch</code></pre></div>
+<p><strong>Fichier à modifier</strong> : <code>src/training/shapes/ShapeDescriber.java</code>.</p>
+</div><div class="section"><div class="section-header"><h2 id="étape-1-lire-le-test-avant-le-code">Étape 1, lire le test avant le code</h2></div><div class="section-body">
+<p>Dans ce dossier, compilez :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy9zaGFwZXMvKi5qYXZhIHRlc3QvdHJhaW5pbmcvc2hhcGVzLyouamF2YQ==">Copier</button></div><pre class="cmd"><code>javac -d out src/training/shapes/*.java test/training/shapes/*.java</code></pre></div>
+<p>Puis lancez :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLnNoYXBlcy5TaGFwZURlc2NyaWJlclRlc3Q=">Copier</button></div><pre class="cmd"><code>java -cp out training.shapes.ShapeDescriberTest</code></pre></div>
+<p>Vous obtenez ceci :</p>
+<div class="output-shell"><pre class="output"><code>OK    Décrire un cercle
+OK    Décrire un carré
+OK    Décrire un rectangle
+ÉCHEC Décrire un triangle
+ÉCHEC Signaler un carré de côté nul
+2 vérification(s) en échec</code></pre></div>
+<p>Trois lignes passent déjà. Elles ne sont pas un cadeau : elles garantissent que votre réécriture ne cassera pas ce qui marchait.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="étape-2-la-hiérarchie-fermée">Étape 2, la hiérarchie fermée</h2></div><div class="section-body">
+<p>Ouvrez <code>src/training/shapes/Shape.java</code> :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="c2VhbGVkIGludGVyZmFjZSBTaGFwZSBwZXJtaXRzIENpcmNsZSwgU3F1YXJlLCBSZWN0YW5nbGUsIFRyaWFuZ2xlIHsKfQoKcmVjb3JkIENpcmNsZShkb3VibGUgcmFkaXVzKSBpbXBsZW1lbnRzIFNoYXBlIHsKfQ==">Copier</button></div><pre><code class="language-java">sealed interface Shape permits Circle, Square, Rectangle, Triangle {
+}
+
+record Circle(double radius) implements Shape {
+}</code></pre></div>
+<p><code>sealed</code> borne les implémentations directes à la liste <code>permits</code>. Ici, toutes sont des records, donc finales : aucune autre forme ne peut se glisser dans la hiérarchie. Retenez cette fermeture, c&#39;est elle qui rend possible tout ce qui suit.</p>
+<aside class="callout note"><div class="callout-head"><span class="callout-kind">Note</span><span class="callout-title">sealed n&#39;est pas au programme</span></div><p>Il date de Java 17, et sert ici de <strong>terrain</strong>. Le sujet des deux jours, c&#39;est ce que le <code>switch</code> sait en faire depuis Java 21.</p>
+</aside>
+</div></div><div class="section"><div class="section-header"><h2 id="étape-3-du-if-instanceof-au-switch">Étape 3, du <code>if instanceof</code> au <code>switch</code></h2></div><div class="section-body">
+<p>Ouvrez <code>src/training/shapes/ShapeDescriber.java</code>. Le code de départ est une chaîne de tests de type qui se termine par un repli :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="aWYgKHNoYXBlIGluc3RhbmNlb2YgQ2lyY2xlIGNpcmNsZSkgewogICAgcmV0dXJuICJjZXJjbGUgZGUgcmF5b24gIiArIGNpcmNsZS5yYWRpdXMoKTsKfQovLyAuLi4gZXQgw6AgbGEgZmluIDoKcmV0dXJuICJmb3JtZSBpbmNvbm51ZSI7">Copier</button></div><pre><code class="language-java">if (shape instanceof Circle circle) {
+    return &quot;cercle de rayon &quot; + circle.radius();
+}
+// ... et à la fin :
+return &quot;forme inconnue&quot;;</code></pre></div>
+<p>C&#39;est ce repli le défaut : le triangle est oublié, et personne n&#39;est prévenu. Le test le constate, la compilation non.</p>
+<p>Remplacez le corps de <code>describe(Shape shape)</code> par ce <code>switch</code> ; conservez la classe, la signature de méthode et le <code>package</code> :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="cmV0dXJuIHN3aXRjaCAoc2hhcGUpIHsKICAgIGNhc2UgQ2lyY2xlIGNpcmNsZSAtPiAiY2VyY2xlIGRlIHJheW9uICIgKyBjaXJjbGUucmFkaXVzKCk7CiAgICBjYXNlIFNxdWFyZSBzcXVhcmUgLT4gImNhcnLDqSBkZSBjw7R0w6kgIiArIHNxdWFyZS5zaWRlKCk7CiAgICBjYXNlIFJlY3RhbmdsZSByZWN0YW5nbGUgLT4KICAgICAgICAgICAgInJlY3RhbmdsZSAiICsgcmVjdGFuZ2xlLndpZHRoKCkgKyAiIHggIiArIHJlY3RhbmdsZS5oZWlnaHQoKTsKICAgIGNhc2UgVHJpYW5nbGUgdHJpYW5nbGUgLT4gInRyaWFuZ2xlIGRlIGJhc2UgIiArIHRyaWFuZ2xlLmJhc2UoKTsKfTs=">Copier</button></div><pre><code class="language-java">return switch (shape) {
+    case Circle circle -&gt; &quot;cercle de rayon &quot; + circle.radius();
+    case Square square -&gt; &quot;carré de côté &quot; + square.side();
+    case Rectangle rectangle -&gt;
+            &quot;rectangle &quot; + rectangle.width() + &quot; x &quot; + rectangle.height();
+    case Triangle triangle -&gt; &quot;triangle de base &quot; + triangle.base();
+};</code></pre></div>
+<p>Recompilez puis relancez : quatre lignes vertes, et toujours un échec intentionnel pour le carré de côté nul.</p>
+<aside class="callout note"><div class="callout-head"><span class="callout-kind">Note</span><span class="callout-title">Question : Pourquoi ça compile sans default ?</span></div><p>Parce que <code>Shape</code> est <code>sealed</code>. Le compilateur connaît la liste complète des types autorisés par le <code>permits</code>, vérifie que le <code>switch</code> les traite tous, et ne réclame donc aucun cas par défaut.</p>
+</aside>
+</div></div><div class="section"><div class="section-header"><h2 id="étape-4-un-cas-particulier-avant-le-cas-général">Étape 4, un cas particulier avant le cas général</h2></div><div class="section-body">
+<p>Il reste une ligne rouge : un carré de côté nul doit répondre <code>carré dégénéré</code>. Ajoutez une garde avec <code>when</code>, <strong>avant</strong> le cas général :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2FzZSBTcXVhcmUgc3F1YXJlIHdoZW4gc3F1YXJlLnNpZGUoKSA9PSAwIC0+ICJjYXJyw6kgZMOpZ8OpbsOpcsOpIjsKY2FzZSBDaXJjbGUgY2lyY2xlIC0+ICJjZXJjbGUgZGUgcmF5b24gIiArIGNpcmNsZS5yYWRpdXMoKTsKY2FzZSBTcXVhcmUgc3F1YXJlIC0+ICJjYXJyw6kgZGUgY8O0dMOpICIgKyBzcXVhcmUuc2lkZSgpOw==">Copier</button></div><pre><code class="language-java">case Square square when square.side() == 0 -&gt; &quot;carré dégénéré&quot;;
+case Circle circle -&gt; &quot;cercle de rayon &quot; + circle.radius();
+case Square square -&gt; &quot;carré de côté &quot; + square.side();</code></pre></div>
+<p>L&#39;ordre décide : les <code>case</code> sont évalués de haut en bas. Placé après <code>case Square square</code>, qui recouvre déjà tous les carrés, le cas gardé serait refusé par le compilateur :</p>
+<div class="output-shell"><pre class="output"><code>error: this case label is dominated by a preceding case label</code></pre></div>
+<p>Relancez. <code>Pattern matching pour switch : exercice validé</code>.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="étape-5-constater-ce-que-le-filet-protège">Étape 5, constater ce que le filet protège</h2></div><div class="section-body">
+<p>Une dernière manipulation, à faire et à défaire. Ajoutez une cinquième forme dans <code>Shape.java</code> :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="c2VhbGVkIGludGVyZmFjZSBTaGFwZSBwZXJtaXRzIENpcmNsZSwgU3F1YXJlLCBSZWN0YW5nbGUsIFRyaWFuZ2xlLCBFbGxpcHNlIHsKfQoKcmVjb3JkIEVsbGlwc2UoZG91YmxlIGEsIGRvdWJsZSBiKSBpbXBsZW1lbnRzIFNoYXBlIHsKfQ==">Copier</button></div><pre><code class="language-java">sealed interface Shape permits Circle, Square, Rectangle, Triangle, Ellipse {
+}
+
+record Ellipse(double a, double b) implements Shape {
+}</code></pre></div>
+<p>Recompilez. <strong>La compilation échoue</strong>, à l&#39;endroit exact où une décision manque :</p>
+<div class="output-shell"><pre class="output"><code>error: the switch expression does not cover all possible input values</code></pre></div>
+<p>C&#39;est le comportement recherché. Maintenant ajoutez <code>default -&gt; &quot;forme inconnue&quot;;</code> comme dernière branche, après les <code>case</code> : la compilation repasse au vert, et vous venez d&#39;éteindre le filet. Le prochain oubli ne se verra plus qu&#39;à l&#39;exécution.</p>
+<p>Retirez uniquement la branche <code>default</code>, <code>Ellipse</code> du <code>permits</code> et la déclaration du record <code>Ellipse</code>. Conservez les quatre records existants et votre <code>switch</code> corrigé ; recompilez et relancez pour retrouver la validation.</p>
+<p>Pour recommencer volontairement tout le sujet depuis son état initial, la commande suivante est une autre possibilité, mais elle efface aussi votre solution. Lancez-la seulement depuis <code>exercices/pattern-matching-switch</code> :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Z2l0IHJlc3RvcmUgLg==">Copier</button></div><pre class="cmd"><code>git restore .</code></pre></div>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
+<ul>
+<li><code>sealed</code> arrête la liste des types possibles, et c&#39;est cette liste qui rend le <code>switch</code> vérifiable.</li>
+<li>Sur une hiérarchie fermée, un <code>switch</code> complet se passe de <code>default</code>, et l&#39;ajout d&#39;un type casse la compilation à l&#39;endroit exact où une décision manque.</li>
+<li>Ajouter un <code>default</code> sur une hiérarchie fermée éteint ce filet : le cas oublié devient un comportement silencieux à l&#39;exécution.</li>
+<li>Dans un <code>switch</code>, l&#39;ordre des <code>case</code> décide : le cas particulier passe avant le cas général qui le recouvre.</li>
+</ul>
+</aside>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---record-patterns">TP - Record patterns</h1></div><div class="chapter-intro">
+<p><code>Segment</code> contient deux <code>Point</code>, et <code>SegmentDescriber.describe</code> qualifie un segment à partir de ses coordonnées. Deux records, une classe, rien d&#39;autre à connaître.</p>
+<p>Un pattern de type comme <code>case Segment segment</code> donne accès à l&#39;objet entier. Pour tester ses composants, il faut encore appeler <code>segment.start().x()</code>, etc. Un record pattern relie directement des noms aux composants déclarés dans le record : <code>Point(int x, int y)</code> extrait les deux coordonnées. En imbriquant deux patterns <code>Point</code> dans <code>Segment(...)</code>, on extrait les deux extrémités dans une seule branche.</p>
+<p><strong>À observer</strong> : <code>Segment(Point(0, 3), Point(5, 3))</code> est horizontal parce que ses ordonnées sont égales. Si les deux coordonnées coïncident, le segment est un point ; ce cas doit être reconnu avant le cas horizontal.</p>
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL3JlY29yZC1wYXR0ZXJucw==">Copier</button></div><pre class="cmd"><code>cd exercices/record-patterns</code></pre></div>
+<p><strong>Fichier à modifier</strong> : <code>src/training/geometry/SegmentDescriber.java</code>.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy9nZW9tZXRyeS8qLmphdmEgdGVzdC90cmFpbmluZy9nZW9tZXRyeS8qLmphdmE=">Copier</button></div><pre class="cmd"><code>javac -d out src/training/geometry/*.java test/training/geometry/*.java</code></pre></div>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLmdlb21ldHJ5LlNlZ21lbnREZXNjcmliZXJUZXN0">Copier</button></div><pre class="cmd"><code>java -cp out training.geometry.SegmentDescriberTest</code></pre></div>
+<p>Au premier lancement :</p>
+<div class="output-shell"><pre class="output"><code>OK    Reconnaître un segment horizontal
+OK    Reconnaître un segment vertical
+ÉCHEC Reconnaître un segment réduit à un point
+ÉCHEC Reconnaître un segment oblique
+OK    Refuser ce qui n&#39;est pas un segment</code></pre></div>
+<p>Le travail : récrire <code>describe</code> avec des record patterns imbriqués, en ajoutant les deux cas manquants. Un segment dont les deux extrémités coïncident est un <code>point unique</code>, un segment ni horizontal ni vertical est <code>oblique</code>.</p>
+<aside class="callout warning"><div class="callout-head"><span class="callout-kind">Piège</span><span class="callout-title">Ici la nouveauté n&#39;est pas nécessaire, elle est plus lisible</span></div><p>Tout cet exercice se résout sans record pattern, à coups d&#39;accesseurs. Le test vérifie donc le <strong>comportement</strong>, pas la forme. C&#39;est la relecture qui juge la forme, et c&#39;est le sujet du débriefing.</p>
+</aside>
+<p><strong>Algorithme en français</strong> : reconnaître d&#39;abord un segment réduit à un point, puis un segment horizontal, vertical ou oblique ; traiter enfin ce qui n&#39;est pas un segment.</p>
+<p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Record patterns : exercice validé</code>. La branche du point unique doit précéder celles qui ne comparent qu&#39;une coordonnée.</p>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
+<ul>
+<li>Un record pattern reconnaît le type et extrait ses composants en une construction.</li>
+<li>Les patterns peuvent s&#39;imbriquer pour parcourir plusieurs records.</li>
+<li>Les cas les plus précis doivent précéder ceux qui les recouvrent.</li>
+<li>Le test vérifie ici le résultat ; la relecture vérifie l&#39;usage réel des record patterns.</li>
+</ul>
+</aside>
+<p>Source : <a href="https://openjdk.org/jeps/440">JEP 440, Record Patterns</a>.</p>
+</div><div class="section"><div class="section-header"><h2 id="corrigé---tp---record-patterns">Corrigé - TP - Record patterns</h2></div><div class="section-body">
+<p><a href="solutions/record-patterns/">Solution complète dans le dépôt</a></p>
+<p><strong>Emplacement</strong> : <code>src/training/geometry/SegmentDescriber.java</code>, depuis <code>exercices/record-patterns</code>. Les fragments ci-dessous remplacent les éléments nommés ; conservez le reste du fichier. Pour relancer la vérification, utilisez les commandes du début du chapitre. Pour tester directement la solution fournie, revenez à la racine, entrez dans <code>solutions/record-patterns</code>, puis utilisez les mêmes commandes.</p>
+<p>L&#39;ordre des <code>case</code> est le piège : un segment réduit à un point est aussi horizontal <strong>et</strong> vertical. Son cas doit venir en premier, sinon il est capté avant d&#39;être testé.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="U3RyaW5nIGRlc2NyaWJlKE9iamVjdCB2YWx1ZSkgewogICAgcmV0dXJuIHN3aXRjaCAodmFsdWUpIHsKICAgICAgICBjYXNlIFNlZ21lbnQoUG9pbnQoaW50IHgxLCBpbnQgeTEpLCBQb2ludChpbnQgeDIsIGludCB5MikpCiAgICAgICAgICAgICAgICB3aGVuIHgxID09IHgyICYmIHkxID09IHkyIC0+ICJwb2ludCB1bmlxdWUiOwogICAgICAgIGNhc2UgU2VnbWVudChQb2ludChpbnQgeDEsIGludCB5MSksIFBvaW50KGludCB4MiwgaW50IHkyKSkKICAgICAgICAgICAgICAgIHdoZW4geTEgPT0geTIgLT4gImhvcml6b250YWwiOwogICAgICAgIGNhc2UgU2VnbWVudChQb2ludChpbnQgeDEsIGludCB5MSksIFBvaW50KGludCB4MiwgaW50IHkyKSkKICAgICAgICAgICAgICAgIHdoZW4geDEgPT0geDIgLT4gInZlcnRpY2FsIjsKICAgICAgICBjYXNlIFNlZ21lbnQgc2VnbWVudCAtPiAib2JsaXF1ZSI7CiAgICAgICAgZGVmYXVsdCAtPiAicGFzIHVuIHNlZ21lbnQiOwogICAgfTsKfQ==">Copier</button></div><pre><code class="language-java">String describe(Object value) {
+    return switch (value) {
+        case Segment(Point(int x1, int y1), Point(int x2, int y2))
+                when x1 == x2 &amp;&amp; y1 == y2 -&gt; &quot;point unique&quot;;
+        case Segment(Point(int x1, int y1), Point(int x2, int y2))
+                when y1 == y2 -&gt; &quot;horizontal&quot;;
+        case Segment(Point(int x1, int y1), Point(int x2, int y2))
+                when x1 == x2 -&gt; &quot;vertical&quot;;
+        case Segment segment -&gt; &quot;oblique&quot;;
+        default -&gt; &quot;pas un segment&quot;;
+    };
+}</code></pre></div>
+<p><code>default</code> couvre ici les objets qui ne sont pas des segments. Une branche générale est nécessaire à la couverture de <code>Object</code>. Sans <code>case null</code>, une valeur <code>null</code> provoque une <code>NullPointerException</code>.</p>
+<p>Le code de départ rendait <code>pas un segment</code> pour <code>null</code> ; le test fourni ne couvre pas cette entrée. Pour conserver aussi ce comportement, ajoutez <code>case null -&gt; &quot;pas un segment&quot;;</code> avant les autres branches. Le corrigé du dépôt illustre le traitement des entrées non nulles testées.</p>
+<p>Les branches <code>horizontal</code> et <code>vertical</code> déclarent quatre coordonnées mais n&#39;en utilisent que deux. Les variables et patterns anonymes permettent d&#39;ignorer les coordonnées inutilisées avec <code>_</code>.</p>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---collections-séquencées">TP - Collections séquencées</h1></div><div class="chapter-intro">
+<p><code>WaitingLine</code> est une file d&#39;attente de tickets. Les tickets sont uniques et conservés dans leur ordre d&#39;arrivée, d&#39;où le <code>LinkedHashSet</code>. C&#39;est tout ce qu&#39;il y a à savoir pour commencer.</p>
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL2NvbGxlY3Rpb25zLXNlcXVlbmNlZXM=">Copier</button></div><pre class="cmd"><code>cd exercices/collections-sequencees</code></pre></div>
+<p><strong>Fichier à modifier</strong> : <code>src/training/sequenced/WaitingLine.java</code>.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy9zZXF1ZW5jZWQvKi5qYXZhIHRlc3QvdHJhaW5pbmcvc2VxdWVuY2VkLyouamF2YQ==">Copier</button></div><pre class="cmd"><code>javac -d out src/training/sequenced/*.java test/training/sequenced/*.java</code></pre></div>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLnNlcXVlbmNlZC5XYWl0aW5nTGluZVRlc3Q=">Copier</button></div><pre class="cmd"><code>java -cp out training.sequenced.WaitingLineTest</code></pre></div>
+<p>Au premier lancement :</p>
+<div class="output-shell"><pre class="output"><code>ÉCHEC Placer un ticket prioritaire en tête de file
+ÉCHEC Retirer le premier ticket et le retourner
+ÉCHEC Rendre la file du plus récent au plus ancien
+3 vérification(s) en échec</code></pre></div>
+<p>Trois méthodes sont à écrire : <code>pushToFront</code>, <code>serveNext</code> et <code>newestFirst</code>.</p>
+<p>Ajoutez l&#39;import <code>java.util.SequencedSet</code> en remplaçant l&#39;import devenu inutile de <code>java.util.Set</code>. Gardez <code>LinkedHashSet</code> comme implémentation ; le changement porte sur le type déclaré du champ et les corps des méthodes.</p>
+<p>Une indication, et elle porte tout l&#39;exercice : le champ est déclaré <code>Set&lt;String&gt;</code>, et <code>Set</code> ne porte aucune notion d&#39;ordre de rencontre. Cherchez la méthode sur le bon type avant de l&#39;écrire à la main.</p>
+<p>Deux méthodes existantes, <code>first()</code> et <code>last()</code>, montrent ce qu&#39;il fallait écrire avant Java 21. Les simplifier est un bonus, que le test ne vérifie pas.</p>
+<p><strong>Algorithme en français</strong> : exposer le champ comme une collection séquencée, ajouter en tête avec l&#39;opération dédiée, retirer le premier élément, puis copier la vue inversée dans une liste stable.</p>
+<p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Collections séquencées : exercice validé</code>. Expliquez pourquoi le type déclaré du champ donne accès à ces méthodes et pourquoi la sortie est copiée.</p>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
+<ul>
+<li>Le type déclaré décide des opérations visibles.</li>
+<li>Les interfaces séquencées unifient premier élément, dernier élément et ordre inverse.</li>
+<li><code>reversed()</code> rend une vue ; une copie est utile lorsque le résultat doit rester indépendant.</li>
+</ul>
+</aside>
+<p>Source : <a href="https://openjdk.org/jeps/431">JEP 431, Sequenced Collections</a>.</p>
+</div><div class="section"><div class="section-header"><h2 id="corrigé---tp---collections-séquencées">Corrigé - TP - Collections séquencées</h2></div><div class="section-body">
+<p><a href="solutions/collections-sequencees/">Solution complète dans le dépôt</a></p>
+<p><strong>Emplacement</strong> : <code>src/training/sequenced/WaitingLine.java</code>, depuis <code>exercices/collections-sequencees</code>. Les fragments ci-dessous remplacent les éléments nommés ; conservez le reste du fichier. Pour relancer la vérification, utilisez les commandes du début du chapitre. Pour tester directement la solution fournie, revenez à la racine, entrez dans <code>solutions/collections-sequencees</code>, puis utilisez les mêmes commandes.</p>
+<p>Le geste décisif est le premier : changer le type déclaré du champ. <code>LinkedHashSet</code> implémente <code>SequencedSet</code> depuis Java 21, mais tant que le champ est vu comme un <code>Set</code>, aucune de ces méthodes n&#39;est visible.</p>
+<p>Remplacez aussi <code>import java.util.Set;</code> par <code>import java.util.SequencedSet;</code>. Le bloc suivant remplace le champ et les trois méthodes demandées dans <code>WaitingLine</code>.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="cHJpdmF0ZSBmaW5hbCBTZXF1ZW5jZWRTZXQ8U3RyaW5nPiB0aWNrZXRzID0gbmV3IExpbmtlZEhhc2hTZXQ8PigpOwoKdm9pZCBwdXNoVG9Gcm9udChTdHJpbmcgdGlja2V0KSB7CiAgICB0aWNrZXRzLmFkZEZpcnN0KHRpY2tldCk7Cn0KClN0cmluZyBzZXJ2ZU5leHQoKSB7CiAgICByZXR1cm4gdGlja2V0cy5yZW1vdmVGaXJzdCgpOwp9CgpMaXN0PFN0cmluZz4gbmV3ZXN0Rmlyc3QoKSB7CiAgICByZXR1cm4gTGlzdC5jb3B5T2YodGlja2V0cy5yZXZlcnNlZCgpKTsKfQ==">Copier</button></div><pre><code class="language-java">private final SequencedSet&lt;String&gt; tickets = new LinkedHashSet&lt;&gt;();
+
+void pushToFront(String ticket) {
+    tickets.addFirst(ticket);
+}
+
+String serveNext() {
+    return tickets.removeFirst();
+}
+
+List&lt;String&gt; newestFirst() {
+    return List.copyOf(tickets.reversed());
+}</code></pre></div>
+<p>Et le bonus, deux boucles qui disparaissent :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="U3RyaW5nIGZpcnN0KCkgewogICAgcmV0dXJuIHRpY2tldHMuZ2V0Rmlyc3QoKTsKfQoKU3RyaW5nIGxhc3QoKSB7CiAgICByZXR1cm4gdGlja2V0cy5nZXRMYXN0KCk7Cn0=">Copier</button></div><pre><code class="language-java">String first() {
+    return tickets.getFirst();
+}
+
+String last() {
+    return tickets.getLast();
+}</code></pre></div>
+<p><code>List.copyOf</code> est là pour figer le résultat : <code>reversed()</code> rend une vue, qui suivrait les modifications ultérieures de la file.</p>
+<p>Le bonus change aussi l&#39;exception sur une file vide : <code>getFirst()</code> et <code>getLast()</code> lèvent <code>NoSuchElementException</code>, alors que les méthodes initiales levaient <code>IllegalStateException</code>. Le test fourni ne couvre pas ce contrat. Si vous devez conserver l&#39;exception d&#39;origine, ajoutez une vérification <code>tickets.isEmpty()</code> qui lève <code>IllegalStateException(&quot;File vide&quot;)</code> avant l&#39;accès.</p>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---javadoc-markdown">TP - Javadoc Markdown</h1></div><div class="chapter-intro">
+<p><code>Temperature</code> est documentée en Javadoc classique : <code>&lt;p&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;li&gt;</code>, <code>&lt;a href&gt;</code> et <code>{@code}</code>. La récrire en commentaires <code>///</code> et en Markdown.</p>
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL2phdmFkb2MtbWFya2Rvd24=">Copier</button></div><pre class="cmd"><code>cd exercices/javadoc-markdown</code></pre></div>
+<p><strong>Fichier à modifier</strong> : <code>src/training/docs/Temperature.java</code>.</p>
+<p>Générez la documentation <strong>avant</strong> de toucher au fichier :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWRvYyAtZCBhcGlkb2NzIHNyYy90cmFpbmluZy9kb2NzL1RlbXBlcmF0dXJlLmphdmE=">Copier</button></div><pre class="cmd"><code>javadoc -d apidocs src/training/docs/Temperature.java</code></pre></div>
+<p>Ouvrez <code>apidocs/training/docs/Temperature.html</code>, puis récrivez les commentaires et régénérez.</p>
+<aside class="callout warning"><div class="callout-head"><span class="callout-kind">Piège</span><span class="callout-title">Ici le résultat ne change pas, et c&#39;est la leçon</span></div><p>La documentation doit conserver le même sens : liste des deux échelles, lien, mots en code et descriptions des paramètres. Le HTML n&#39;est pas garanti identique octet par octet. La relecture juge la lisibilité de la source ; la page produite et des contrôles de ses éléments vérifient le résultat.</p>
+</aside>
+<p>Une fois la conversion faite, essayez le piège : remettez une liste Markdown dans un commentaire <code>/** */</code>, régénérez, et regardez le HTML.</p>
+<p><strong>À observer</strong> : les tirets de cette liste ne produisent plus une liste HTML structurée. Remettez ensuite les commentaires <code>///</code> et régénérez pour conserver la version correcte. Préservez la méthode de conversion, ses accolades et sa formule : seul le commentaire change.</p>
+<p><strong>Algorithme en français</strong> : produire d&#39;abord la référence HTML, convertir chaque commentaire <code>/** */</code> en <code>///</code>, remplacer les balises HTML par leur équivalent Markdown, régénérer, puis comparer les deux pages.</p>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
+<ul>
+<li><code>///</code> active le Markdown dans les commentaires de documentation.</li>
+<li>Les tags Javadoc comme <code>@param</code> et <code>@return</code> restent disponibles.</li>
+<li>Le bénéfice se mesure dans la source ; le HTML produit doit conserver le sens.</li>
+</ul>
+</aside>
+<p>Source : <a href="https://openjdk.org/jeps/467">JEP 467, Markdown Documentation Comments</a>.</p>
+</div><div class="section"><div class="section-header"><h2 id="corrigé---tp---javadoc-markdown">Corrigé - TP - Javadoc Markdown</h2></div><div class="section-body">
+<p><a href="solutions/javadoc-markdown/">Solution complète dans le dépôt</a></p>
+<p><strong>Emplacement</strong> : <code>src/training/docs/Temperature.java</code>, depuis <code>exercices/javadoc-markdown</code>. Les fragments ci-dessous remplacent les éléments nommés ; conservez le reste du fichier. Pour relancer la vérification, utilisez les commandes du début du chapitre. Pour tester directement la solution fournie, revenez à la racine, entrez dans <code>solutions/javadoc-markdown</code>, puis utilisez les mêmes commandes.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Ly8vIENvbnZlcnRpdCBkZXMgdGVtcMOpcmF0dXJlcy4KLy8vCi8vLyBMZXMgw6ljaGVsbGVzIGfDqXLDqWVzIHNvbnQgbGVzIHN1aXZhbnRlcyA6Ci8vLwovLy8gLSBDZWxzaXVzCi8vLyAtIEZhaHJlbmhlaXQKLy8vCi8vLyBWb2lyIFtsYSBwYWdlIFdpa2lwZWRpYV0oaHR0cHM6Ly9mci53aWtpcGVkaWEub3JnL3dpa2kvRGVnciVDMyVBOV9DZWxzaXVzKQovLy8gcG91ciBsZXMgZMOpZmluaXRpb25zLgpwdWJsaWMgZmluYWwgY2xhc3MgVGVtcGVyYXR1cmUgewoKICAgIC8vLyBDb252ZXJ0aXQgZGVzIGRlZ3LDqXMgYENlbHNpdXNgIGVuIGBGYWhyZW5oZWl0YC4KICAgIC8vLwogICAgLy8vIEBwYXJhbSBjZWxzaXVzIGxhIHRlbXDDqXJhdHVyZSBlbiBkZWdyw6lzIENlbHNpdXMKICAgIC8vLyBAcmV0dXJuIGxhIHRlbXDDqXJhdHVyZSBlbiBkZWdyw6lzIEZhaHJlbmhlaXQKICAgIHB1YmxpYyBkb3VibGUgdG9GYWhyZW5oZWl0KGRvdWJsZSBjZWxzaXVzKSB7CiAgICAgICAgcmV0dXJuIGNlbHNpdXMgKiA5IC8gNSArIDMyOwogICAgfQp9">Copier</button></div><pre><code class="language-java">/// Convertit des températures.
+///
+/// Les échelles gérées sont les suivantes :
+///
+/// - Celsius
+/// - Fahrenheit
+///
+/// Voir [la page Wikipedia](https://fr.wikipedia.org/wiki/Degr%C3%A9_Celsius)
+/// pour les définitions.
+public final class Temperature {
+
+    /// Convertit des degrés `Celsius` en `Fahrenheit`.
+    ///
+    /// @param celsius la température en degrés Celsius
+    /// @return la température en degrés Fahrenheit
+    public double toFahrenheit(double celsius) {
+        return celsius * 9 / 5 + 32;
+    }
+}</code></pre></div>
+<p>Les balises <code>@param</code> et <code>@return</code> ne changent pas : le Markdown remplace le HTML, pas les tags Javadoc.</p>
+<p>Et le piège : une liste Markdown dans un commentaire <code>/** */</code> n&#39;est pas interprétée, elle sort telle quelle dans le HTML.</p>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---fichiers-source-compacts">TP - Fichiers source compacts</h1></div><div class="chapter-intro">
+<p><code>Bienvenue.java</code> ne contient qu&#39;un commentaire. Écrivez le programme qui affiche exactement <code>Bonjour depuis un fichier source compact</code>, sous trois contraintes : aucune classe déclarée, pas de <code>main</code> statique ni de paramètre <code>String[] args</code>, aucun <code>import</code>.</p>
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL2ZpY2hpZXJzLXNvdXJjZS1jb21wYWN0cw==">Copier</button></div><pre class="cmd"><code>cd exercices/fichiers-source-compacts</code></pre></div>
+<p><strong>Fichier à modifier</strong> : <code>Bienvenue.java</code>.</p>
+<p>Le lanceur compile le fichier en mémoire puis l&#39;exécute, sans étape <code>javac</code> séparée :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSBCaWVudmVudWUuamF2YQ==">Copier</button></div><pre class="cmd"><code>java Bienvenue.java</code></pre></div>
+<p>En l&#39;état, le fichier répond :</p>
+<div class="output-shell"><pre class="output"><code>error: no class declared in source file</code></pre></div>
+<p><strong>Algorithme en français</strong> : déclarer une méthode <code>main</code> d&#39;instance sans argument, puis afficher le message avec <code>IO.println</code>. Relancer directement le fichier source.</p>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
+<ul>
+<li>Java 25 permet un petit programme sans déclaration explicite de classe.</li>
+<li>La méthode <code>main</code> peut être une méthode d&#39;instance sans argument.</li>
+<li>Cette forme vise l&#39;apprentissage et les programmes compacts ; elle n&#39;oblige pas à récrire les applications existantes.</li>
+</ul>
+</aside>
+<p>Source : <a href="https://openjdk.org/jeps/512">JEP 512, Compact Source Files and Instance Main Methods</a>.</p>
+</div><div class="section"><div class="section-header"><h2 id="corrigé---tp---fichiers-source-compacts">Corrigé - TP - Fichiers source compacts</h2></div><div class="section-body">
+<p><a href="solutions/fichiers-source-compacts/">Solution complète dans le dépôt</a></p>
+<p><strong>Emplacement</strong> : <code>Bienvenue.java</code>, depuis <code>exercices/fichiers-source-compacts</code>. Les fragments ci-dessous remplacent les éléments nommés ; conservez le reste du fichier. Pour relancer la vérification, utilisez les commandes du début du chapitre. Pour tester directement la solution fournie, revenez à la racine, entrez dans <code>solutions/fichiers-source-compacts</code>, puis utilisez les mêmes commandes.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="dm9pZCBtYWluKCkgewogICAgSU8ucHJpbnRsbigiQm9uam91ciBkZXB1aXMgdW4gZmljaGllciBzb3VyY2UgY29tcGFjdCIpOwp9">Copier</button></div><pre><code class="language-java">void main() {
+    IO.println(&quot;Bonjour depuis un fichier source compact&quot;);
+}</code></pre></div>
+<p>Cette forme est finale en Java 25 ; des formes antérieures ont existé en preview. La classe est implicite et <code>main</code> est une méthode d&#39;instance sans argument. <code>IO</code> appartient au package <code>java.lang</code>, importé implicitement dans tout fichier source Java. Les fichiers compacts importent en plus implicitement le module <code>java.base</code> ; cela rend par exemple <code>List</code> utilisable sans import explicite. Les méthodes de <code>IO</code> ne sont pas importées statiquement : on écrit bien <code>IO.println(...)</code>.</p>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---imports-de-modules">TP - Imports de modules</h1></div><div class="chapter-intro">
+<p><code>Inventaire</code> utilise <code>List</code>, <code>ArrayList</code>, <code>Map</code> et <code>HashMap</code>, et ses imports ont été retirés. Rétablissez-les en <strong>une seule déclaration</strong>, sans nommer aucun type.</p>
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL2ltcG9ydHMtZGUtbW9kdWxlcw==">Copier</button></div><pre class="cmd"><code>cd exercices/imports-de-modules</code></pre></div>
+<p><strong>Fichier à modifier</strong> : <code>src/training/modules/Inventaire.java</code>.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy9tb2R1bGVzLyouamF2YSB0ZXN0L3RyYWluaW5nL21vZHVsZXMvKi5qYXZh">Copier</button></div><pre class="cmd"><code>javac -d out src/training/modules/*.java test/training/modules/*.java</code></pre></div>
+<p>En l&#39;état, la compilation s&#39;arrête :</p>
+<div class="output-shell"><pre class="output"><code>src/training/modules/Inventaire.java:10: error: cannot find symbol
+        List&lt;String&gt; articles = new ArrayList&lt;&gt;();
+        ^
+  symbol:   class List</code></pre></div>
+<p>C&#39;est le premier juge de cet exercice : le <strong>compilateur</strong> vérifie la visibilité des types. Ajoutez la déclaration dans <code>Inventaire.java</code>, après le <code>package</code>, puis relancez la compilation précédente. Une fois celle-ci réussie, le test vérifie le comportement :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLm1vZHVsZXMuSW52ZW50YWlyZVRlc3Q=">Copier</button></div><pre class="cmd"><code>java -cp out training.modules.InventaireTest</code></pre></div>
+<p>Résultat attendu : <code>OK    Résumer l&#39;inventaire</code>, puis <code>Imports de modules : exercice validé</code>.</p>
+<p>Un package regroupe des types (<code>java.util</code>) ; un module regroupe des packages et précise ceux qu&#39;il exporte (<code>java.base</code>). L&#39;import de module permet d&#39;employer les noms simples des types publics exportés accessibles au code appelant. Il ne copie pas les classes, ne les charge pas toutes et ne remplace pas la déclaration des dépendances d&#39;une application modulaire.</p>
+<p><strong>Algorithme en français</strong> : placer <code>import module java.base;</code> après le <code>package</code>, recompiler, puis exécuter le test. Si un nom devient ambigu, ajouter un import de type explicite pour trancher.</p>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
+<ul>
+<li>Un import de module rend visibles les types publics de tous les packages exportés par ce module.</li>
+<li>Il porte sur un module, pas sur un package.</li>
+<li>Le gain de concision doit être comparé au risque d&#39;ambiguïté des noms.</li>
+</ul>
+</aside>
+<p>Source : <a href="https://openjdk.org/jeps/511">JEP 511, Module Import Declarations</a>.</p>
+</div><div class="section"><div class="section-header"><h2 id="corrigé---tp---imports-de-modules">Corrigé - TP - Imports de modules</h2></div><div class="section-body">
+<p><a href="solutions/imports-de-modules/">Solution complète dans le dépôt</a></p>
+<p><strong>Emplacement</strong> : <code>src/training/modules/Inventaire.java</code>, depuis <code>exercices/imports-de-modules</code>. Les fragments ci-dessous remplacent les éléments nommés ; conservez le reste du fichier. Pour relancer la vérification, utilisez les commandes du début du chapitre. Pour tester directement la solution fournie, revenez à la racine, entrez dans <code>solutions/imports-de-modules</code>, puis utilisez les mêmes commandes.</p>
+<p>Une ligne, à placer après le <code>package</code> :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="aW1wb3J0IG1vZHVsZSBqYXZhLmJhc2U7">Copier</button></div><pre><code class="language-java">import module java.base;</code></pre></div>
+<p><code>java.base</code> exporte notamment <code>java.util</code>, <code>java.io</code>, <code>java.nio.file</code> et <code>java.time</code>. Les types publics des packages exportés accessibles au code appelant deviennent utilisables par leur nom simple.</p>
+<p><code>import module M</code> est un import à la demande des types publics exportés accessibles, incluant ceux des modules lus transitivement via M. Le confort a une contrepartie : si l&#39;on importe <code>java.base</code> et <code>java.desktop</code>, le nom simple <code>List</code> devient ambigu entre <code>java.util.List</code> et <code>java.awt.List</code>. Un import explicite <code>import java.util.List;</code> tranche. Dans cet exercice, gardez seulement <code>import module java.base;</code>.</p>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---corps-de-constructeurs-flexibles">TP - Corps de constructeurs flexibles</h1></div><div class="chapter-intro">
+<p><code>Capteur</code> est une classe abstraite dont le constructeur appelle <code>etiquette()</code>, redéfinie par ses sous-classes : il observe donc un objet encore en construction. <code>CapteurNomme</code> appelle <code>super()</code> en première instruction, avec deux conséquences.</p>
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL2NvbnN0cnVjdGV1cnMtZmxleGlibGVz">Copier</button></div><pre class="cmd"><code>cd exercices/constructeurs-flexibles</code></pre></div>
+<p><strong>Fichier à modifier</strong> : <code>src/training/sensors/CapteurNomme.java</code>.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy9zZW5zb3JzLyouamF2YSB0ZXN0L3RyYWluaW5nL3NlbnNvcnMvKi5qYXZh">Copier</button></div><pre class="cmd"><code>javac -d out src/training/sensors/*.java test/training/sensors/*.java</code></pre></div>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLnNlbnNvcnMuQ2FwdGV1ck5vbW1lVGVzdA==">Copier</button></div><pre class="cmd"><code>java -cp out training.sensors.CapteurNommeTest</code></pre></div>
+<p>Au premier lancement :</p>
+<div class="output-shell"><pre class="output"><code>ÉCHEC La base lit le nom déjà affecté
+OK    Refuser un nom vide
+ÉCHEC Refuser avant de construire la base</code></pre></div>
+<p>Les deux échecs disent la même chose sous deux angles : la base est construite trop tôt. Elle lit <code>nom</code> avant son affectation, donc <code>null</code>, et un nom invalide n&#39;est refusé qu&#39;une fois la base déjà construite.</p>
+<p>Le travail : déplacer la validation et l&#39;affectation <strong>avant</strong> <code>super()</code>.</p>
+<p>Avant Java 25 sans preview, l&#39;appel explicite à <code>super()</code> devait ouvrir le constructeur. Java 25 permet de préparer l&#39;état dans un prologue, avec des restrictions : on peut ici affecter le champ déclaré par <code>CapteurNomme</code>, mais pas lire librement l&#39;objet en construction ni appeler ses méthodes d&#39;instance. Cet exemple montre le mécanisme ; appeler une méthode redéfinissable depuis un constructeur reste délicat à concevoir.</p>
+<p><strong>Algorithme en français</strong> : refuser d&#39;abord le nom invalide, affecter ensuite le champ <code>final</code>, puis appeler <code>super()</code>. Relancer le test pour vérifier la valeur observée par la base et l&#39;absence de construction en cas d&#39;erreur.</p>
+<p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Constructeurs flexibles : exercice validé</code>. Le nom est validé et affecté avant que la base appelle <code>etiquette()</code>.</p>
+<aside class="callout note"><div class="callout-head"><span class="callout-kind">Note</span><span class="callout-title">Question : Peut-on utiliser this librement avant super() ?</span></div><p>Non. Java 25 autorise un prologue limité avant l&#39;appel explicite au constructeur parent ; l&#39;objet ne doit pas s&#39;échapper et certaines utilisations de <code>this</code> restent interdites.</p>
+</aside>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
+<ul>
+<li>Le prologue permet de valider et préparer les arguments avant de construire la base.</li>
+<li>Un champ de l&#39;objet peut être affecté lorsque les règles d&#39;initialisation le permettent.</li>
+<li>Le but est d&#39;empêcher le constructeur parent d&#39;observer un état invalide.</li>
+</ul>
+</aside>
+<p>Source : <a href="https://openjdk.org/jeps/513">JEP 513, Flexible Constructor Bodies</a>.</p>
+</div><div class="section"><div class="section-header"><h2 id="corrigé---tp---corps-de-constructeurs-flexibles">Corrigé - TP - Corps de constructeurs flexibles</h2></div><div class="section-body">
+<p><a href="solutions/constructeurs-flexibles/">Solution complète dans le dépôt</a></p>
+<p><strong>Emplacement</strong> : <code>src/training/sensors/CapteurNomme.java</code>, depuis <code>exercices/constructeurs-flexibles</code>. Les fragments ci-dessous remplacent les éléments nommés ; conservez le reste du fichier. Pour relancer la vérification, utilisez les commandes du début du chapitre. Pour tester directement la solution fournie, revenez à la racine, entrez dans <code>solutions/constructeurs-flexibles</code>, puis utilisez les mêmes commandes.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Q2FwdGV1ck5vbW1lKFN0cmluZyBub20pIHsKICAgIGlmIChub20gPT0gbnVsbCB8fCBub20uaXNCbGFuaygpKSB7CiAgICAgICAgdGhyb3cgbmV3IElsbGVnYWxBcmd1bWVudEV4Y2VwdGlvbigibm9tIG9ibGlnYXRvaXJlIik7CiAgICB9CiAgICB0aGlzLm5vbSA9IG5vbTsKICAgIHN1cGVyKCk7Cn0=">Copier</button></div><pre><code class="language-java">CapteurNomme(String nom) {
+    if (nom == null || nom.isBlank()) {
+        throw new IllegalArgumentException(&quot;nom obligatoire&quot;);
+    }
+    this.nom = nom;
+    super();
+}</code></pre></div>
+<p>Le champ est <code>final</code>, et il est pourtant affecté avant <code>super()</code> : c&#39;est permis, et c&#39;est ce qui garantit que la base ne verra jamais sa valeur par défaut.</p>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---stream-gatherers">TP - Stream Gatherers</h1></div><div class="section"><div class="section-header"><h2 id="regrouper-sans-quitter-le-stream">Regrouper sans quitter le Stream</h2></div><div class="section-body">
+<p>Un Stream décrit un traitement : <code>map</code> transforme chaque élément, <code>filter</code> décide de le garder. Supposons maintenant qu&#39;on veuille regrouper <code>1, 2, 3, 4, 5</code> deux par deux, puis continuer à traiter ces lots. Il faut retenir un premier nombre jusqu&#39;à l&#39;arrivée du suivant. Ce besoin était programmable auparavant ; Java 24 apporte une manière standard d&#39;ajouter cette opération au milieu du pipeline.</p>
+<p><strong>À essayer</strong> : revenez à la racine du dépôt et lancez JShell :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="anNoZWxs">Copier</button></div><pre class="cmd"><code>jshell</code></pre></div>
+<p>Saisissez les imports, puis le pipeline :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="aW1wb3J0IGphdmEudXRpbC5MaXN0OwppbXBvcnQgamF2YS51dGlsLnN0cmVhbS5TdHJlYW07CmltcG9ydCBqYXZhLnV0aWwuc3RyZWFtLkdhdGhlcmVyczsKU3RyZWFtLm9mKDEsIDIsIDMsIDQsIDUpLmdhdGhlcihHYXRoZXJlcnMud2luZG93Rml4ZWQoMikpLnRvTGlzdCgpOw==">Copier</button></div><pre><code class="language-java">import java.util.List;
+import java.util.stream.Stream;
+import java.util.stream.Gatherers;
+Stream.of(1, 2, 3, 4, 5).gather(Gatherers.windowFixed(2)).toList();</code></pre></div>
+<p><strong>À observer</strong> : le résultat est <code>[[1, 2], [3, 4], [5]]</code>. Le dernier lot incomplet est conservé. Trois noms désignent trois rôles : <code>gather(...)</code> applique l&#39;opération au Stream, un <code>Gatherer</code> décrit cette opération et <code>Gatherers</code> fournit les fabriques du JDK. On peut donc utiliser un Gatherer sans en écrire un.</p>
+<p>Prédisez maintenant ce qui entre dans <code>map</code>. Collez cette expression sur une seule ligne dans JShell :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="U3RyZWFtLm9mKDEsIDIsIDMsIDQsIDUpLmdhdGhlcihHYXRoZXJlcnMud2luZG93Rml4ZWQoMikpLm1hcChMaXN0OjpzaXplKS50b0xpc3QoKTs=">Copier</button></div><pre><code class="language-java">Stream.of(1, 2, 3, 4, 5).gather(Gatherers.windowFixed(2)).map(List::size).toList();</code></pre></div>
+<p>Résultat : <code>[2, 2, 1]</code>. Après <code>gather</code>, les éléments sont des listes ; <code>map</code> reçoit chaque lot. <code>gather</code> et <code>map</code> sont intermédiaires : ils renvoient un Stream. <code>toList()</code> termine et déclenche l&#39;évaluation. <code>collect(...)</code> est également terminale : elle utilise un <code>Collector</code> pour construire le résultat final. Une opération intermédiaire peut retenir plusieurs entrées avant d&#39;émettre.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="utiliser-les-opérations-fournies">Utiliser les opérations fournies</h2></div><div class="section-body">
+<p>Sur les mêmes nombres, voici ce que produisent les fabriques du JDK lorsqu&#39;on termine par <code>toList()</code> :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Opération dans <code>gather(...)</code></th>
+<th>Résultat ou rôle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Gatherers.windowFixed(2)</code></td>
+<td><code>[[1, 2], [3, 4], [5]]</code>, lots sans recouvrement</td>
+</tr>
+<tr>
+<td><code>Gatherers.windowSliding(2)</code></td>
+<td><code>[[1, 2], [2, 3], [3, 4], [4, 5]]</code>, fenêtres glissantes</td>
+</tr>
+<tr>
+<td><code>Gatherers.scan(() -&gt; 0, Integer::sum)</code></td>
+<td><code>[1, 3, 6, 10, 15]</code>, totaux successifs</td>
+</tr>
+<tr>
+<td><code>Gatherers.fold(() -&gt; 0, Integer::sum)</code></td>
+<td><code>[15]</code>, un total émis dans le Stream</td>
+</tr>
+<tr>
+<td><code>Gatherers.mapConcurrent(2, n -&gt; n * 2)</code></td>
+<td><code>[2, 4, 6, 8, 10]</code>, fonction appliquée avec concurrence bornée, ordre conservé</td>
+</tr>
+</tbody></table>
+</div><p>Remplacez l&#39;opération dans le premier pipeline pour vérifier ces prédictions. <code>fold</code> reste ici une opération intermédiaire malgré son résultat unique. <code>mapConcurrent</code> utilise des threads virtuels, abordés au chapitre Concurrence ; retenez pour l&#39;instant son rôle, différent du regroupement en lots.</p>
+<p>Quittez JShell avec <code>/exit</code>. Source : <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html">API Gatherers, Java SE 25</a>.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="garder-le-premier-relevé-de-chaque-capteur">Garder le premier relevé de chaque capteur</h2></div><div class="section-body">
+<p><code>SerieDeReleves</code> traite une liste de relevés, chacun portant le nom d&#39;un capteur et une valeur. C&#39;est tout le domaine.</p>
+<p>Pour <code>A:20, B:17, A:21, C:19</code>, on veut <code>A:20, B:17, C:19</code>. La clé est le capteur, pas le relevé entier : <code>distinct()</code> conserverait les deux relevés de A, car leurs valeurs diffèrent. Il faut mémoriser les clés déjà vues et transmettre seulement leur premier relevé.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Entrée</th>
+<th>Clés vues avant</th>
+<th>Décision</th>
+<th>Clés vues après</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>A:20</code></td>
+<td>aucune</td>
+<td>Transmettre</td>
+<td>A</td>
+</tr>
+<tr>
+<td><code>B:17</code></td>
+<td>A</td>
+<td>Transmettre</td>
+<td>A, B</td>
+</tr>
+<tr>
+<td><code>A:21</code></td>
+<td>A, B</td>
+<td>Ne rien émettre, continuer</td>
+<td>A, B</td>
+</tr>
+<tr>
+<td><code>C:19</code></td>
+<td>A, B</td>
+<td>Transmettre</td>
+<td>A, B, C</td>
+</tr>
+</tbody></table>
+</div><p>Le <code>Set</code> ne sert pas à construire la sortie : il répond « déjà vu ? ». Les relevés sont transmis dans l&#39;ordre de lecture, donc l&#39;ensemble n&#39;a pas besoin d&#39;être ordonné.</p>
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL3N0cmVhbS1nYXRoZXJlcnM=">Copier</button></div><pre class="cmd"><code>cd exercices/stream-gatherers</code></pre></div>
+<p><strong>Fichier à modifier</strong> : <code>src/training/releves/SerieDeReleves.java</code>.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy9yZWxldmVzLyouamF2YSB0ZXN0L3RyYWluaW5nL3JlbGV2ZXMvKi5qYXZh">Copier</button></div><pre class="cmd"><code>javac -d out src/training/releves/*.java test/training/releves/*.java</code></pre></div>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLnJlbGV2ZXMuU2VyaWVEZVJlbGV2ZXNUZXN0">Copier</button></div><pre class="cmd"><code>java -cp out training.releves.SerieDeRelevesTest</code></pre></div>
+<p>Au premier lancement :</p>
+<div class="output-shell"><pre class="output"><code>ÉCHEC Ne garder que le premier relevé de chaque capteur
+ÉCHEC Conserver l&#39;ordre de rencontre des capteurs
+OK    Découper en fenêtres fixes de deux valeurs
+2 vérification(s) en échec</code></pre></div>
+<p>Le gatherer <code>premierPar(cle)</code> pousse aujourd&#39;hui tout ce qu&#39;il reçoit. Il lui manque un <strong>état privé</strong> : l&#39;ensemble des clés déjà rencontrées.</p>
+<p>Dans <code>premierPar</code>, <code>T</code> désigne le type de l&#39;élément et <code>K</code> celui de sa clé ; <code>cle.apply(element)</code> extrait ici le capteur. Ajoutez les imports <code>java.util.Set</code> et <code>java.util.HashSet</code>, puis remplacez le corps de cette méthode. Conservez les méthodes de pipeline et les tests.</p>
+<p>Les rôles se rattachent à l&#39;algorithme :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rôle</th>
+<th>Ce qu&#39;il fait</th>
+<th>Dans cet exercice</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Initializer</td>
+<td>Crée l&#39;état d&#39;une évaluation</td>
+<td><code>Etat::new</code> crée un ensemble vide</td>
+</tr>
+<tr>
+<td>Integrator</td>
+<td>Reçoit état, élément et aval, la suite du pipeline</td>
+<td>Ajoute la clé, transmet si elle est nouvelle</td>
+</tr>
+<tr>
+<td>Finisher</td>
+<td>Peut émettre à la fin de l&#39;entrée</td>
+<td>Aucun élément retenu à vider ici</td>
+</tr>
+<tr>
+<td>Combiner</td>
+<td>Combine des états partiels pour une stratégie parallèle</td>
+<td>Pas de combinaison pour cette version séquentielle</td>
+</tr>
+</tbody></table>
+</div><p><code>Set.add</code> renvoie <code>true</code> si la clé est nouvelle. Dans ce cas, <code>aval.push(element)</code> transmet le relevé et renvoie si l&#39;aval accepte encore des éléments ; retourner ce booléen respecte sa demande d&#39;arrêt. Pour un doublon, n&#39;appelez pas <code>push</code>, mais retournez <code>true</code> pour poursuivre jusqu&#39;au capteur suivant. Un <code>false</code> signifierait « arrêter », pas « ignorer ce relevé ».</p>
+<p>L&#39;état doit être créé dans l&#39;initializer, pas capturé depuis un ensemble extérieur. Ainsi, réutiliser le même Gatherer pour une seconde évaluation séquentielle repart sans capteur mémorisé. Les fabriques permettent d&#39;omettre les rôles inutiles : ici <code>ofSequential</code> reçoit seulement l&#39;initializer et l&#39;integrator.</p>
+<p>La ligne verte n&#39;est pas un cadeau, c&#39;est un filet : elle utilise <code>windowFixed</code>, fourni par le JDK, et garantit que votre modification ne casse pas le reste du pipeline. Elle montre au passage que la dernière fenêtre incomplète est conservée, et non jetée.</p>
+<p><strong>Question de débriefing</strong> : pourquoi ce gatherer est-il construit avec <code>ofSequential</code>, et que faudrait-il fournir de plus pour qu&#39;il supporte un flux parallèle ?</p>
+<p><strong>Algorithme en français</strong> : créer un ensemble de clés pour une évaluation du pipeline ; pour chaque relevé, transmettre le premier portant une clé nouvelle et ignorer les suivants ; continuer jusqu&#39;à la fin du flux.</p>
+<p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Stream Gatherers validé</code>. Expliquez pourquoi un doublon ne doit rien émettre mais doit laisser continuer le flux.</p>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
+<ul>
+<li>Un Gatherer étend un pipeline par une opération intermédiaire personnalisée.</li>
+<li>Son état appartient à une évaluation du pipeline.</li>
+<li>Ne rien émettre et arrêter le traitement sont deux décisions différentes.</li>
+<li>Une implémentation parallèle demande une stratégie de combinaison correcte.</li>
+</ul>
+</aside>
+<p>Source : <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html">API Gatherer, Java SE 25</a>.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="corrigé---tp---stream-gatherers">Corrigé - TP - Stream Gatherers</h2></div><div class="section-body">
+<p><a href="solutions/stream-gatherers/">Solution complète dans le dépôt</a></p>
+<p><strong>Emplacement</strong> : <code>src/training/releves/SerieDeReleves.java</code>, depuis <code>exercices/stream-gatherers</code>. Les fragments ci-dessous remplacent les éléments nommés ; conservez le reste du fichier. Pour relancer la vérification, utilisez les commandes du début du chapitre. Pour tester directement la solution fournie, revenez à la racine, entrez dans <code>solutions/stream-gatherers</code>, puis utilisez les mêmes commandes.</p>
+<p>L&#39;état est créé par l&#39;initializer, et il appartient à <strong>une évaluation du pipeline</strong>, jamais au code appelant. C&#39;est ce qui rend le gatherer réutilisable sans partager d&#39;état entre deux appels.</p>
+<p>Ajoutez <code>import java.util.Set;</code> et <code>import java.util.HashSet;</code> aux imports existants. Remplacez uniquement la méthode <code>premierPar</code> par le bloc suivant.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="c3RhdGljIDxULCBLPiBHYXRoZXJlcjxULCA/LCBUPiBwcmVtaWVyUGFyKEZ1bmN0aW9uPD8gc3VwZXIgVCwgPyBleHRlbmRzIEs+IGNsZSkgewogICAgZmluYWwgY2xhc3MgRXRhdCB7CiAgICAgICAgcHJpdmF0ZSBmaW5hbCBTZXQ8Sz4gdnVlcyA9IG5ldyBIYXNoU2V0PD4oKTsKICAgIH0KCiAgICByZXR1cm4gR2F0aGVyZXIub2ZTZXF1ZW50aWFsKAogICAgICAgICAgICBFdGF0OjpuZXcsCiAgICAgICAgICAgIChldGF0LCBlbGVtZW50LCBhdmFsKSAtPiB7CiAgICAgICAgICAgICAgICBpZiAoZXRhdC52dWVzLmFkZChjbGUuYXBwbHkoZWxlbWVudCkpKSB7CiAgICAgICAgICAgICAgICAgICAgcmV0dXJuIGF2YWwucHVzaChlbGVtZW50KTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHJldHVybiB0cnVlOwogICAgICAgICAgICB9CiAgICApOwp9">Copier</button></div><pre><code class="language-java">static &lt;T, K&gt; Gatherer&lt;T, ?, T&gt; premierPar(Function&lt;? super T, ? extends K&gt; cle) {
+    final class Etat {
+        private final Set&lt;K&gt; vues = new HashSet&lt;&gt;();
+    }
+
+    return Gatherer.ofSequential(
+            Etat::new,
+            (etat, element, aval) -&gt; {
+                if (etat.vues.add(cle.apply(element))) {
+                    return aval.push(element);
+                }
+                return true;
+            }
+    );
+}</code></pre></div>
+<p>Le <code>return true</code> du cas dupliqué ne veut pas dire « émis », il veut dire « continue » : l&#39;intégrateur rend <code>false</code> uniquement pour demander l&#39;arrêt anticipé du flux.</p>
+<p><strong>Réponse au débriefing</strong> : <code>ofSequential</code> convient à cette implémentation, qui mémorise les clés et transmet les relevés dans l&#39;ordre de lecture. Une stratégie parallèle demanderait un état et un <strong>combiner</strong> adaptés à la règle du premier relevé ; fusionner simplement les ensembles de clés ne suffit pas à corriger des relevés déjà transmis. Préserver l&#39;ordre n&#39;interdit pas en soi le parallélisme. Voir le <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html">contrat de Gatherer</a>.</p>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---threads-virtuels">TP - Threads virtuels</h1></div><div class="chapter-intro">
+<p><code>LotDeTaches</code> reçoit une liste d&#39;identifiants et exécute une tâche par identifiant. Chaque tâche attend 10 millisecondes, comme le ferait un appel réseau, puis rend son résultat.</p>
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL3RocmVhZHMtdmlydHVlbHM=">Copier</button></div><pre class="cmd"><code>cd exercices/threads-virtuels</code></pre></div>
+<p><strong>Fichier à modifier</strong> : <code>src/training/taches/LotDeTaches.java</code>.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy90YWNoZXMvKi5qYXZhIHRlc3QvdHJhaW5pbmcvdGFjaGVzLyouamF2YQ==">Copier</button></div><pre class="cmd"><code>javac -d out src/training/taches/*.java test/training/taches/*.java</code></pre></div>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLnRhY2hlcy5Mb3REZVRhY2hlc1Rlc3Q=">Copier</button></div><pre class="cmd"><code>java -cp out training.taches.LotDeTachesTest</code></pre></div>
+<p>Au premier lancement :</p>
+<div class="output-shell"><pre class="output"><code>Durée mesurée : 3052 ms pour 1000 tâches de 10 ms.
+OK    Rendre les 1000 résultats dans l&#39;ordre des identifiants
+ÉCHEC Exécuter les 1000 tâches de 10 ms en moins d&#39;une seconde
+1 vérification(s) en échec</code></pre></div>
+<p>La durée est une mesure : votre chiffre sera différent, autour de trois secondes. C&#39;est l&#39;ordre de grandeur qui compte, pas la valeur.</p>
+<p>Le point à remarquer avant d&#39;écrire quoi que ce soit : <strong>le test n&#39;inspecte pas le type des threads</strong>. Aucun compteur ni <code>isVirtual()</code> ; il mesure la durée autour de l&#39;appel. Un pool de quatre threads répartit 1000 attentes de 10 ms en quatre files, soit un plancher théorique proche de 2,5 secondes. Un exécuteur créant un thread virtuel par tâche permet à beaucoup de ces attentes de se chevaucher. Leur démarrage n&#39;est pas simultané, et la durée dépend du poste.</p>
+<p>Un thread de plateforme mobilise un thread du système d&#39;exploitation. Un thread virtuel est géré par la JVM et s&#39;exécute sur un thread de plateforme appelé <strong>porteur</strong>. Lors d&#39;une attente prise en charge, il peut se détacher ; le porteur exécute alors un autre thread virtuel. Ce mécanisme augmente le nombre d&#39;opérations en attente que le service peut supporter, sans ajouter de capacité CPU.</p>
+<p>Un seul geste est demandé, et il ne touche ni à la méthode qui attend, ni au corps des tâches, ni au test.</p>
+<p><strong>Question de débriefing</strong> : la même bascule appliquée à 1000 calculs de 10 millisecondes de CPU, et non d&#39;attente, ne gagnerait rien. Pourquoi ?</p>
+<p><strong>Algorithme en français</strong> : remplacer le pool fixe par un exécuteur créant un thread virtuel par tâche, conserver la collecte des <code>Future</code> dans le même ordre, puis comparer la durée mesurée.</p>
+<p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Threads virtuels validé</code>. Les résultats gardent l&#39;ordre demandé et la durée passe sous le seuil pédagogique du test.</p>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
+<ul>
+<li>Les threads virtuels augmentent la capacité des traitements qui passent du temps à attendre.</li>
+<li>Ils ne rendent pas un calcul CPU plus rapide.</li>
+<li>Le style reste un traitement séquentiel lisible dans chaque thread ; la JVM gère son montage sur les porteurs.</li>
+</ul>
+</aside>
+<p>Source : <a href="https://openjdk.org/jeps/444">JEP 444, Virtual Threads</a>.</p>
+</div><div class="section"><div class="section-header"><h2 id="corrigé---tp---threads-virtuels">Corrigé - TP - Threads virtuels</h2></div><div class="section-body">
+<p><a href="solutions/threads-virtuels/">Solution complète dans le dépôt</a></p>
+<p><strong>Emplacement</strong> : <code>src/training/taches/LotDeTaches.java</code>, depuis <code>exercices/threads-virtuels</code>. Les fragments ci-dessous remplacent les éléments nommés ; conservez le reste du fichier. Pour relancer la vérification, utilisez les commandes du début du chapitre. Pour tester directement la solution fournie, revenez à la racine, entrez dans <code>solutions/threads-virtuels</code>, puis utilisez les mêmes commandes.</p>
+<p>Une ligne :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="dHJ5ICh2YXIgZXhlY3V0ZXVyID0gRXhlY3V0b3JzLm5ld1ZpcnR1YWxUaHJlYWRQZXJUYXNrRXhlY3V0b3IoKSkgew==">Copier</button></div><pre><code class="language-java">try (var executeur = Executors.newVirtualThreadPerTaskExecutor()) {</code></pre></div>
+<p>à la place de :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="dHJ5ICh2YXIgZXhlY3V0ZXVyID0gRXhlY3V0b3JzLm5ld0ZpeGVkVGhyZWFkUG9vbCg0KSkgew==">Copier</button></div><pre><code class="language-java">try (var executeur = Executors.newFixedThreadPool(4)) {</code></pre></div>
+<p>Le test doit désormais rendre tous les résultats et passer sous son seuil d&#39;une seconde. La durée exacte dépend du poste et de sa charge ; ce seuil pédagogique n&#39;est pas un benchmark de production. L&#39;ordre des résultats vient de l&#39;ordre de lecture des <code>Future</code>, pas de l&#39;ordre d&#39;exécution.</p>
+<p><strong>Réponse au débriefing</strong> : les mêmes 1000 tâches occupées à <strong>calculer</strong> pendant 10 ms ne gagneraient rien. Un thread virtuel qui calcule ne libère pas son thread porteur, puisqu&#39;il ne se bloque jamais. Le plancher devient le nombre de cœurs disponibles, et créer 1000 threads virtuels ne fait qu&#39;ajouter de l&#39;ordonnancement par-dessus. La bascule ne rend rien plus rapide, elle <strong>cesse d&#39;immobiliser un thread OS pendant une attente</strong>.</p>
+</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---scoped-values">TP - Scoped Values</h1></div><div class="section"><div class="section-header"><h2 id="comprendre-avant-de-passer-aux-tâches-concurrentes">Comprendre avant de passer aux tâches concurrentes</h2></div><div class="section-body">
+<p>Une requête porte l’identifiant <code>R-42</code>. Son traitement appelle plusieurs méthodes : <code>traiter()</code> → <code>enregistrer()</code> → <code>tracer()</code>. La dernière doit écrire <code>R-42:enregistrement</code>, pour qu’on retrouve les traces de cette requête.</p>
+<p>On peut passer l’identifiant en paramètre à chaque méthode : c’est une bonne solution quand le trajet reste simple. Avec de nombreux intermédiaires, cela leur impose parfois de recevoir et retransmettre une donnée qu’ils n’utilisent pas. Cette information qui accompagne l’opération s’appelle ici le <strong>contexte</strong>.</p>
+<p>Dans une application de commandes, les étapes vérifient le stock, calculent le prix et enregistrent la commande. Chaque message doit reprendre le bon identifiant. Un champ partagé contenant directement <code>R-42</code> pourrait être écrasé par une autre requête. Le besoin est que chaque traitement retrouve son information, puis cesse de l&#39;exposer quand il se termine.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="solution-1-threadlocal-enregistrer-puis-retirer">Solution 1 : ThreadLocal, enregistrer puis retirer</h2></div><div class="section-body">
+<p><code>ThreadLocal</code> offre un emplacement propre à chaque thread. Si le thread A y écrit <code>R-42</code> et le thread B <code>R-99</code>, chacun retrouve sa valeur avec <code>get()</code>, même en utilisant la même clé. Cette isolation ne transmet pas une valeur vers un autre thread et ne sécurise pas automatiquement un objet mutable partagé.</p>
+<p><strong>À essayer</strong> : depuis la racine du dépôt, créez <code>essais-guide/DemoThreadLocal.java</code> avec ce fichier complet :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="cHVibGljIGNsYXNzIERlbW9UaHJlYWRMb2NhbCB7CiAgICBwcml2YXRlIHN0YXRpYyBmaW5hbCBUaHJlYWRMb2NhbDxTdHJpbmc+IFJFUVVFVEUgPSBuZXcgVGhyZWFkTG9jYWw8PigpOwoKICAgIHB1YmxpYyBzdGF0aWMgdm9pZCBtYWluKFN0cmluZ1tdIGFyZ3MpIHsKICAgICAgICBSRVFVRVRFLnNldCgiUi00MiIpOwogICAgICAgIHRyeSB7CiAgICAgICAgICAgIHRyYWl0ZXIoKTsKICAgICAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKFJFUVVFVEUuZ2V0KCkpOyAvLyBsZSB0cmFpdGVtZW50IGEgZmluaQogICAgICAgIH0gZmluYWxseSB7CiAgICAgICAgICAgIFJFUVVFVEUucmVtb3ZlKCk7CiAgICAgICAgfQogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbihSRVFVRVRFLmdldCgpKTsKICAgIH0KCiAgICBzdGF0aWMgdm9pZCB0cmFpdGVyKCkgeyBlbnJlZ2lzdHJlcigpOyB9CiAgICBzdGF0aWMgdm9pZCBlbnJlZ2lzdHJlcigpIHsgdHJhY2VyKCk7IH0KICAgIHN0YXRpYyB2b2lkIHRyYWNlcigpIHsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oUkVRVUVURS5nZXQoKSArICI6ZW5yZWdpc3RyZW1lbnQiKTsKICAgIH0KfQ==">Copier</button></div><pre><code class="language-java">public class DemoThreadLocal {
+    private static final ThreadLocal&lt;String&gt; REQUETE = new ThreadLocal&lt;&gt;();
+
+    public static void main(String[] args) {
+        REQUETE.set(&quot;R-42&quot;);
+        try {
+            traiter();
+            System.out.println(REQUETE.get()); // le traitement a fini
+        } finally {
+            REQUETE.remove();
+        }
+        System.out.println(REQUETE.get());
+    }
+
+    static void traiter() { enregistrer(); }
+    static void enregistrer() { tracer(); }
+    static void tracer() {
+        System.out.println(REQUETE.get() + &quot;:enregistrement&quot;);
+    }
+}</code></pre></div>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSBlc3NhaXMtZ3VpZGUvRGVtb1RocmVhZExvY2FsLmphdmE=">Copier</button></div><pre class="cmd"><code>java essais-guide/DemoThreadLocal.java</code></pre></div>
+<p><strong>À observer</strong> : la sortie est <code>R-42:enregistrement</code>, puis <code>R-42</code>, puis <code>null</code>. Le retour de <code>traiter()</code> n&#39;efface pas la valeur. Si le thread est réutilisé pour une autre demande sans remplacement ni retrait, l&#39;ancien identifiant peut être relu. Pour ce contexte temporaire, <code>remove()</code> dans un <code>finally</code> organise le nettoyage même si le traitement échoue. Ici, <code>get()</code> après retrait rend la valeur initiale <code>null</code> du <code>ThreadLocal</code> créé sans initializer.</p>
+<p>Source : <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ThreadLocal.html">API ThreadLocal, Java SE 25</a>.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="solution-2-scoped-values-limiter-la-liaison-à-lappel">Solution 2 : Scoped Values, limiter la liaison à l&#39;appel</h2></div><div class="section-body">
+<p><code>ScopedValue</code> permet d’associer ce contexte à l’exécution d’un appel. Les méthodes appelées qui ont accès à la clé peuvent alors lire la donnée, sans paramètre supplémentaire. Ce premier exemple utilise un seul thread : les threads virtuels ne sont pas nécessaires.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="cHVibGljIGNsYXNzIERlbW9TY29wZWRWYWx1ZXMgewogICAgcHJpdmF0ZSBzdGF0aWMgZmluYWwgU2NvcGVkVmFsdWU8U3RyaW5nPiBSRVFVRVRFID0gU2NvcGVkVmFsdWUubmV3SW5zdGFuY2UoKTsKCiAgICBwdWJsaWMgc3RhdGljIHZvaWQgbWFpbihTdHJpbmdbXSBhcmdzKSB7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKFJFUVVFVEUuaXNCb3VuZCgpKTsKICAgICAgICBTY29wZWRWYWx1ZS53aGVyZShSRVFVRVRFLCAiUi00MiIpLnJ1bigoKSAtPiB0cmFpdGVyKCkpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbihSRVFVRVRFLmlzQm91bmQoKSk7CiAgICB9CgogICAgc3RhdGljIHZvaWQgdHJhaXRlcigpIHsgZW5yZWdpc3RyZXIoKTsgfQogICAgc3RhdGljIHZvaWQgZW5yZWdpc3RyZXIoKSB7IHRyYWNlcigpOyB9CiAgICBzdGF0aWMgdm9pZCB0cmFjZXIoKSB7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKFJFUVVFVEUuZ2V0KCkgKyAiOmVucmVnaXN0cmVtZW50Iik7CiAgICB9Cn0=">Copier</button></div><pre><code class="language-java">public class DemoScopedValues {
+    private static final ScopedValue&lt;String&gt; REQUETE = ScopedValue.newInstance();
+
+    public static void main(String[] args) {
+        System.out.println(REQUETE.isBound());
+        ScopedValue.where(REQUETE, &quot;R-42&quot;).run(() -&gt; traiter());
+        System.out.println(REQUETE.isBound());
+    }
+
+    static void traiter() { enregistrer(); }
+    static void enregistrer() { tracer(); }
+    static void tracer() {
+        System.out.println(REQUETE.get() + &quot;:enregistrement&quot;);
+    }
+}</code></pre></div>
+<p>Enregistrez ce fichier complet dans <code>essais-guide/DemoScopedValues.java</code>, puis exécutez depuis la racine du dépôt avec Java 25 :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSBlc3NhaXMtZ3VpZGUvRGVtb1Njb3BlZFZhbHVlcy5qYXZh">Copier</button></div><pre class="cmd"><code>java essais-guide/DemoScopedValues.java</code></pre></div>
+<p>Prédire la sortie avant de lancer :</p>
+<div class="output-shell"><pre class="output"><code>false
+R-42:enregistrement
+false</code></pre></div>
+<p><code>REQUETE</code> est la clé d’accès ; <code>R-42</code> est la donnée. Leur association s’appelle une <strong>liaison</strong>. <code>where(...).run(...)</code> exécute <code>traiter()</code> avec cette liaison dans le thread courant. Elle reste disponible pendant ses appels à <code>enregistrer()</code> puis <code>tracer()</code> : c’est la <strong>portée</strong> de la liaison. <code>run()</code> ne crée aucun thread.</p>
+<p>Après le retour de <code>run()</code>, <code>isBound()</code> vaut <code>false</code> dans cet exemple. Appeler <code>get()</code> à cet endroit lèverait <code>NoSuchElementException</code>. La liaison se termine aussi si une exception remonte : aucun <code>remove()</code> à placer dans un <code>finally</code>. Si une liaison extérieure existait, elle serait restaurée.</p>
+<aside class="callout note"><div class="callout-head"><span class="callout-kind">Note</span><span class="callout-title">Pourquoi une clé static ne mélange-t-elle pas les requêtes ?</span></div><p>Les threads peuvent partager la même clé tout en ayant des liaisons différentes. Deux threads qui lient respectivement <code>R-42</code> et <code>R-99</code> lisent chacun leur identifiant. Un champ partagé contenant directement l’identifiant n’offrirait pas cette séparation.</p>
+</aside>
+<aside class="callout warning"><div class="callout-head"><span class="callout-kind">Piège</span><span class="callout-title">L’objet transporté n’est pas rendu immuable</span></div><p>Une <code>String</code> est immuable ; une liste mutable reste modifiable même si elle est transportée par <code>ScopedValue</code>. Préférer un contexte immuable pour cet usage. Il n’y a pas de <code>set()</code> pour remplacer la liaison en place, mais un appel imbriqué peut établir une autre liaison temporaire, puis retrouver la précédente à son retour.</p>
+</aside>
+</div></div><div class="section"><div class="section-header"><h2 id="comparer-le-même-besoin">Comparer le même besoin</h2></div><div class="section-body">
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>ThreadLocal</th>
+<th>Scoped Values</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Lire l&#39;identifiant sans paramètre intermédiaire ?</td>
+<td>Oui, dans le thread courant</td>
+<td>Oui, dans la portée active</td>
+</tr>
+<tr>
+<td>Rendre la valeur disponible ?</td>
+<td><code>set(valeur)</code></td>
+<td><code>where(CLE, valeur).run(...)</code> ou <code>call(...)</code></td>
+</tr>
+<tr>
+<td>Retrouver la valeur ?</td>
+<td><code>get()</code></td>
+<td><code>get()</code></td>
+</tr>
+<tr>
+<td>Au retour du traitement ?</td>
+<td>La valeur peut rester attachée au thread</td>
+<td>La liaison de l&#39;appel se termine, la précédente est restaurée</td>
+</tr>
+<tr>
+<td>Responsabilité pour ce contexte temporaire ?</td>
+<td>Organiser le retrait dans <code>finally</code></td>
+<td>Délimiter l&#39;appel qui a besoin du contexte</td>
+</tr>
+</tbody></table>
+</div><p><strong>Avant de continuer</strong> : avec quelle solution faut-il programmer le retrait ? Avec <code>ThreadLocal</code>. La fin d&#39;une liaison Scoped Values termine une association, elle ne détruit pas l&#39;objet transporté.</p>
+<p><strong>À essayer</strong> : dans <code>DemoScopedValues.java</code>, remplacez temporairement <code>traiter()</code> par <code>static void traiter() { throw new IllegalStateException(&quot;essai&quot;); }</code>. Entourez seulement l&#39;appel à <code>run()</code> d&#39;un <code>try/catch (IllegalStateException e)</code> qui affiche <code>e.getMessage()</code>, en conservant le dernier <code>isBound()</code> après le <code>catch</code>. La sortie attendue est <code>false</code>, <code>essai</code>, <code>false</code> : le retour exceptionnel termine aussi la liaison. Remettez ensuite le fichier initial.</p>
+<p>Les paramètres explicites restent adaptés aux dépendances simples. <code>ScopedValue</code> est utile pour un contexte lu à travers plusieurs appels, dont la disponibilité doit se terminer avec l’opération. Un <code>ThreadLocal</code> permet aussi une lecture sans paramètre, mais demande d’organiser explicitement la durée de présence de la valeur, avec <code>set()</code> et <code>remove()</code>.</p>
+<p>Source : <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html">API ScopedValue, Java SE 25</a>.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="appliquer-le-concept-à-lexercice">Appliquer le concept à l’exercice</h2></div><div class="section-body">
+<p><code>TraitementTrace</code> reçoit un contexte de requête, réduit à un identifiant, et lance une tâche par étape. Chaque étape doit préfixer sa trace par l&#39;identifiant de la requête, sans le recevoir en paramètre.</p>
+<p>Le changement par rapport au premier exemple est le passage à d’autres threads. Une tâche soumise à un exécuteur ne reçoit pas automatiquement la liaison du thread appelant. La lambda transporte l’objet <code>contexte</code>, puis la tâche établit sa propre liaison avec <code>ScopedValue.where(CONTEXTE, contexte).call(() -&gt; tracerUne(etape))</code>. <code>call()</code> renvoie le résultat, là où <code>run()</code> ne renvoie rien.</p>
+<p>Depuis la racine du dépôt :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL3Njb3BlZC12YWx1ZXM=">Copier</button></div><pre class="cmd"><code>cd exercices/scoped-values</code></pre></div>
+<p><strong>Fichier à modifier</strong> : <code>src/training/contexte/TraitementTrace.java</code>.</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy9jb250ZXh0ZS8qLmphdmEgdGVzdC90cmFpbmluZy9jb250ZXh0ZS8qLmphdmE=">Copier</button></div><pre class="cmd"><code>javac -d out src/training/contexte/*.java test/training/contexte/*.java</code></pre></div>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLmNvbnRleHRlLlRyYWl0ZW1lbnRUcmFjZVRlc3Q=">Copier</button></div><pre class="cmd"><code>java -cp out training.contexte.TraitementTraceTest</code></pre></div>
+<p>Au premier lancement :</p>
+<div class="output-shell"><pre class="output"><code>ÉCHEC Lire l&#39;identifiant de la requête dans chaque tâche
+OK    Ne laisser aucune liaison après le traitement
+1 vérification(s) en échec</code></pre></div>
+<p>Chaque tâche rend <code>absent:...</code>. La raison mérite d&#39;être comprise avant de coder.</p>
+<aside class="callout note"><div class="callout-head"><span class="callout-kind">Note</span><span class="callout-title">Pourquoi le code de départ échoue</span></div><p>Une valeur posée dans un <code>ThreadLocal</code> appartient au thread qui l&#39;a posée, ici le thread appelant. Les tâches s&#39;exécutent sur d&#39;autres threads, qui ne la voient pas.</p>
+<p><strong>Ce n&#39;est pas propre aux threads virtuels.</strong> Un pool fixe de threads de plateforme produit le même échec avec ce <code>ThreadLocal</code> : le contexte est absent parce que le thread est différent, pas parce qu&#39;il est virtuel.</p>
+<p><code>ScopedValue</code> ne se propage pas davantage tout seul vers les tâches d&#39;un exécuteur : la liaison est explicite, tâche par tâche. C&#39;est justement ce que l&#39;exercice fait écrire.</p>
+</aside>
+<p>La ligne verte est un filet : le code de départ retire son <code>ThreadLocal</code> dans un <code>finally</code>, et la vérification garantit que la nouvelle version ne laisse pas fuir davantage.</p>
+<p>Ce test observe l&#39;absence de contexte dans le thread appelant après un traitement réussi ; il ne teste pas toutes les sorties exceptionnelles ni les tâches filles. L&#39;exemple précédent et le contrat de l&#39;API expliquent la fin de liaison en cas d&#39;exception.</p>
+<p>Dans <code>TraitementTrace.java</code>, modifiez le champ <code>CONTEXTE</code>, l&#39;établissement de la liaison dans la lambda soumise, <code>contexteLie()</code> et <code>tracerUne()</code>. Retirez <code>CONTEXTE.set(...)</code> et le <code>finally</code> de nettoyage, en conservant la fermeture de l&#39;exécuteur et les <code>catch</code>. La lambda capture la donnée <code>contexte</code> ; le <code>where</code> exécuté <strong>dans la tâche</strong> crée sa liaison. <code>call()</code> renvoie la trace, contrairement à <code>run()</code> qui ne renvoie pas de résultat.</p>
+<p><strong>Question de débriefing</strong> : qu&#39;est-ce qu&#39;un <code>ScopedValue</code> interdit, qu&#39;un <code>ThreadLocal</code> autorisait ?</p>
+<p><strong>Algorithme en français</strong> : remplacer la clé mutable par une <code>ScopedValue</code>, capturer le contexte dans la lambda de chaque tâche, établir la liaison dans cette tâche autour de l&#39;appel qui doit la lire, puis supprimer le nettoyage manuel devenu inutile.</p>
+<p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Scoped Values validé</code>. Chaque trace retrouve son identifiant, et le thread appelant ne conserve pas de contexte après l&#39;appel.</p>
+<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
+<ul>
+<li>Une liaison rend une valeur accessible aux appels descendants pendant un bloc borné.</li>
+<li>La clé ne fournit pas de <code>set()</code> ; une portée imbriquée peut toutefois établir une liaison temporaire différente.</li>
+<li>L&#39;objet transporté n&#39;est pas rendu immuable par l&#39;API.</li>
+<li>Une tâche d&#39;exécuteur ordinaire doit établir explicitement sa liaison.</li>
+</ul>
+</aside>
+<p>Source : <a href="https://openjdk.org/jeps/506">JEP 506, Scoped Values</a>.</p>
+</div></div><div class="section"><div class="section-header"><h2 id="corrigé---tp---scoped-values">Corrigé - TP - Scoped Values</h2></div><div class="section-body">
+<p><a href="solutions/scoped-values/">Solution complète dans le dépôt</a></p>
+<p><strong>Emplacement</strong> : <code>src/training/contexte/TraitementTrace.java</code>, depuis <code>exercices/scoped-values</code>. Les fragments ci-dessous remplacent les éléments nommés ; conservez le reste du fichier. Pour relancer la vérification, utilisez les commandes du début du chapitre. Pour tester directement la solution fournie, revenez à la racine, entrez dans <code>solutions/scoped-values</code>, puis utilisez les mêmes commandes.</p>
+<p>Le champ change de nature, et la liaison devient explicite autour de chaque tâche :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="cHJpdmF0ZSBzdGF0aWMgZmluYWwgU2NvcGVkVmFsdWU8Q29udGV4dGVSZXF1ZXRlPiBDT05URVhURSA9IFNjb3BlZFZhbHVlLm5ld0luc3RhbmNlKCk7CgplbmNvdXJzLmFkZChleGVjdXRldXIuc3VibWl0KCgpIC0+CiAgICAgICAgU2NvcGVkVmFsdWUud2hlcmUoQ09OVEVYVEUsIGNvbnRleHRlKS5jYWxsKCgpIC0+IHRyYWNlclVuZShldGFwZSkpKSk7">Copier</button></div><pre><code class="language-java">private static final ScopedValue&lt;ContexteRequete&gt; CONTEXTE = ScopedValue.newInstance();
+
+encours.add(executeur.submit(() -&gt;
+        ScopedValue.where(CONTEXTE, contexte).call(() -&gt; tracerUne(etape))));</code></pre></div>
+<p>Le <code>finally</code> qui appelait <code>CONTEXTE.remove()</code> disparaît : il n&#39;y a plus rien à nettoyer, la liaison meurt avec le bloc <code>call()</code>, y compris si celui-ci lève.</p>
+<p>La sonde de fuite change de méthode :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Ym9vbGVhbiBjb250ZXh0ZUxpZSgpIHsKICAgIHJldHVybiBDT05URVhURS5pc0JvdW5kKCk7Cn0=">Copier</button></div><pre><code class="language-java">boolean contexteLie() {
+    return CONTEXTE.isBound();
+}</code></pre></div>
+<p>Et <code>tracerUne</code> n&#39;a plus de cas d&#39;absence à traiter, puisqu&#39;un <code>get()</code> hors liaison lève au lieu de rendre <code>null</code> :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="cHJpdmF0ZSBTdHJpbmcgdHJhY2VyVW5lKFN0cmluZyBldGFwZSkgewogICAgQ29udGV4dGVSZXF1ZXRlIGNvbnRleHRlID0gQ09OVEVYVEUuZ2V0KCk7CiAgICByZXR1cm4gY29udGV4dGUuaWRlbnRpZmlhbnQoKSArICI6IiArIGV0YXBlOwp9">Copier</button></div><pre><code class="language-java">private String tracerUne(String etape) {
+    ContexteRequete contexte = CONTEXTE.get();
+    return contexte.identifiant() + &quot;:&quot; + etape;
+}</code></pre></div>
+<p><strong>Réponse au débriefing</strong> : le code ayant accès au <code>ThreadLocal</code> pouvait remplacer sa valeur par <code>set()</code>, et devait prévoir son retrait par <code>remove()</code>. <code>ScopedValue</code> ne propose pas de <code>set()</code> : il établit une liaison pour la durée de <code>call()</code> ou <code>run()</code>, puis restaure automatiquement l’état précédent. Une portée imbriquée peut établir une autre liaison temporaire ; l’objet transporté, lui, n’est pas rendu immuable. Le test d’absence de liaison reste utile pour vérifier le contrat du traitement.</p>
+</div></div></section>
+</main>
+<script>
+(() => {
+  // Thème : la valeur de la configuration sert de point de départ ; le choix
+  // du lecteur, mémorisé dans localStorage, prend le dessus.
+  const root = document.documentElement;
+  const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+  const isDark = () => root.dataset.theme === 'dark' || (root.dataset.theme === 'auto' && !!media?.matches);
+  try { const saved = localStorage.getItem('guide-theme'); if (saved === 'light' || saved === 'dark') root.dataset.theme = saved; } catch {}
+  const themeToggle = document.getElementById('theme-toggle');
+  const paintToggle = () => { themeToggle.querySelector('.theme-toggle-label').textContent = isDark() ? 'Thème clair' : 'Thème sombre'; };
+  themeToggle.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('guide-theme', root.dataset.theme); } catch {}
+    paintToggle();
+  });
+  media?.addEventListener?.('change', paintToggle);
+  paintToggle();
+  const toggle = document.getElementById('nav-toggle');
+  const sidebar = document.getElementById('sidebar');
+  toggle.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  sidebar.addEventListener('click', (event) => {
+    if (event.target.tagName === 'A' && window.innerWidth < 900) {
+      sidebar.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  const links = [...sidebar.querySelectorAll('a')];
+  const headings = [...document.querySelectorAll('main h1[id], main h2[id]')];
+  const markActive = () => {
+    const y = window.scrollY + 120;
+    let current = null;
+    for (const heading of headings) if (heading.offsetTop <= y) current = heading.id;
+    for (const link of links) link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+  };
+  window.addEventListener('scroll', markActive, { passive: true });
+  markActive();
+  for (const button of document.querySelectorAll('.copy-button')) {
+    button.addEventListener('click', async () => {
+      const bytes = Uint8Array.from(atob(button.dataset.copySource), character => character.charCodeAt(0));
+      const text = new TextDecoder().decode(bytes);
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = 'Copié';
+        setTimeout(() => { button.textContent = 'Copier'; }, 1400);
+      } catch {
+        button.textContent = 'Échec';
+        setTimeout(() => { button.textContent = 'Copier'; }, 1400);
+      }
+    });
+  }
+  if (typeof mermaid !== 'undefined') {
+    const dark = isDark();
+    mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict' });
+  }
+})();
+</script>
+</body>
+</html>
