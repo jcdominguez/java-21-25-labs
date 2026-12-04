@@ -794,6 +794,21 @@ Sur les mêmes nombres, voici ce que produisent les fabriques du JDK lorsqu'on t
 
 Remplacez l'opération dans le premier pipeline pour vérifier ces prédictions. `fold` reste ici une opération intermédiaire malgré son résultat unique. `mapConcurrent` utilise des threads virtuels, abordés au chapitre Concurrence ; retenez pour l'instant son rôle, différent du regroupement en lots.
 
+Deux opérations peuvent s'enchaîner par deux appels à `gather`, ou s'assembler en une seule avec `andThen`. Collez ces deux lignes dans JShell :
+
+```java
+Stream.of(1, 2, 3, 4, 5).gather(Gatherers.scan(() -> 0, Integer::sum)).gather(Gatherers.windowFixed(2)).toList();
+Stream.of(1, 2, 3, 4, 5).gather(Gatherers.scan(() -> 0, Integer::sum).andThen(Gatherers.windowFixed(2))).toList();
+```
+
+Les deux affichent :
+
+```text
+[[1, 3], [6, 10], [15]]
+```
+
+`scan` produit les totaux 1, 3, 6, 10, 15, puis `windowFixed(2)` les groupe deux par deux. `andThen` sert à nommer une combinaison pour la réutiliser.
+
 Quittez JShell avec `/exit`. Source : [API Gatherers, Java SE 25](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html).
 
 ## Garder le premier relevé de chaque capteur
@@ -869,6 +884,37 @@ La ligne verte n'est pas un cadeau, c'est un filet : elle utilise `windowFixed`,
 > - Une implémentation parallèle demande une stratégie de combinaison correcte.
 
 Source : [API Gatherer, Java SE 25](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html).
+
+## Arrêter le flux avant la fin
+
+L'integrator de `premierPar` renvoie `true` pour un doublon : il ignore le relevé mais continue la lecture. Renvoyer `false` arrête la lecture. C'est ce qui permet de traiter un Stream infini.
+
+Relancez JShell :
+
+```
+jshell
+```
+
+Saisissez l'import, puis le pipeline sur une seule ligne :
+
+```java
+import java.util.stream.*;
+Stream.iterate(1, n -> n + 1).gather(Gatherer.ofSequential(Gatherer.Integrator.of((Void etat, Integer n, Gatherer.Downstream<? super Integer> aval) -> { aval.push(n); return n < 3; }))).toList();
+```
+
+Résultat :
+
+```text
+[1, 2, 3]
+```
+
+`Stream.iterate` produit 1, 2, 3… sans fin. Le `3` est transmis, puis l'integrator renvoie `false` : `4` n'est jamais lu. Ce Gatherer n'a pas d'état, il n'a donc pas d'initializer. Les types de la lambda (`Void etat, Integer n, …`) sont écrits parce que JShell ne peut pas les déduire ici, sans méthode autour pour les fixer.
+
+> [!NOTE]
+> **Question : `takeWhile` ne fait-il pas la même chose ?**
+> Presque. `Stream.iterate(1, n -> n + 1).takeWhile(n -> n < 3).toList()` rend `[1, 2]` : `takeWhile` écarte l'élément qui rompt la condition, alors que ce Gatherer le transmet avant de s'arrêter. Le Gatherer peut en plus décider de s'arrêter d'après un état accumulé.
+
+Quittez JShell avec `/exit`. Source : [Gatherer.Integrator, Java SE 25](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.Integrator.html).
 
 ## Corrigé - TP - Stream Gatherers
 
