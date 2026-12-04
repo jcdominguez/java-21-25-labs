@@ -58,6 +58,8 @@ OK    Décrire un cercle
 
 Deux sujets n'ont pas de test Java : `javadoc-markdown` se vérifie sur la documentation produite et sa source ; `fichiers-source-compacts` se vérifie par l'exécution et l'affichage. `imports-de-modules` possède bien un test : il faut d'abord réparer ses imports pour pouvoir le compiler.
 
+Un seul sujet se lance avec des options : `synthese`, qui utilise une API en preview. Son chapitre donne les commandes complètes.
+
 **Avant de continuer** : après une compilation en erreur, ne lancez pas `java -cp out ...` ; le dossier `out` peut contenir d'anciennes classes. Corrigez, puis recompilez avec succès avant de relancer.
 
 # TP - Préparer son poste
@@ -411,6 +413,119 @@ Le code de départ rendait `pas un segment` pour `null` ; le test fourni ne couv
 
 Les branches `horizontal` et `vertical` déclarent quatre coordonnées mais n'en utilisent que deux. Les variables et patterns anonymes permettent d'ignorer les coordonnées inutilisées avec `_`.
 
+# TP - Switch sur un type ouvert
+
+`Afficheur` met en forme, pour un tableau de bord, des valeurs de types variés : entiers, textes et mesures. Sa méthode `afficher` reçoit un `Object`. Elle a été écrite avant Java 21, en une cascade de `instanceof` suivis d'un cast. `Mesure` est un record qui porte une valeur et son unité.
+
+Contrairement aux formes du TP « Pattern matching pour switch », `Object` n'est pas une hiérarchie scellée : n'importe quelle classe peut arriver.
+
+Depuis la racine du dépôt :
+
+```
+cd exercices/switch-type-ouvert
+```
+
+**Fichier à modifier** : `src/training/tableau/Afficheur.java`.
+
+```
+javac -d out src/training/tableau/*.java test/training/tableau/*.java
+```
+
+```
+java -cp out training.tableau.AfficheurTest
+```
+
+Au premier lancement :
+
+```text
+OK    Afficher un entier négatif
+OK    Afficher un entier positif
+OK    Afficher un texte
+ÉCHEC Signaler un texte vide ou fait d'espaces
+ÉCHEC Afficher une mesure avec son unité
+OK    Répondre « valeur inconnue » pour un autre type
+OK    Répondre « valeur inconnue » pour null
+2 vérification(s) en échec
+```
+
+Cinq lignes passent déjà. Elles servent de filet : la réécriture de l'étape 1 ne doit en faire tomber aucune.
+
+## Étape 1, convertir la cascade en `switch`
+
+Réécrivez le corps d'`afficher` en `return switch (valeur) { ... };`, sans rien ajouter : une branche `Integer entier when entier < 0`, puis une branche `Integer entier`, puis une branche `String texte`, puis `default` pour tout le reste.
+
+Relancez la compilation et le test. Une ligne du filet tombe :
+
+```text
+OK    Afficher un entier négatif
+OK    Afficher un entier positif
+OK    Afficher un texte
+ÉCHEC Signaler un texte vide ou fait d'espaces
+ÉCHEC Afficher une mesure avec son unité
+OK    Répondre « valeur inconnue » pour un autre type
+ÉCHEC Répondre « valeur inconnue » pour null
+3 vérification(s) en échec
+```
+
+> [!NOTE]
+> **Question : pourquoi `null` échoue-t-il maintenant ?**
+> `default` ne reçoit jamais `null`. Sans branche `case null`, un `switch` lève une `NullPointerException` quand la valeur examinée vaut `null`. L'ancienne cascade renvoyait `valeur inconnue`, parce que `null instanceof Integer` vaut `false`. Le test intercepte l'exception pour l'afficher comme un échec.
+
+Remplacez `default` par `case null, default`. Relancez : la vérification sur `null` repasse à `OK`.
+
+## Étape 2, signaler un texte vide
+
+Ajoutez, avant la branche `String texte`, une branche gardée par `texte.isBlank()`, qui renvoie `texte vide`. Le cas particulier passe avant le cas général qui le recouvre.
+
+## Étape 3, afficher une mesure
+
+Ajoutez une branche avec le record pattern `Mesure(double nombre, String unite)`, qui renvoie le nombre, une espace, puis l'unité.
+
+**Algorithme en français** : une branche par type, chaque cas gardé avant le cas général du même type, un record pattern pour la mesure, et une dernière branche qui regroupe `null` et tous les autres types.
+
+**Avant de continuer** : la dernière ligne doit afficher `Switch sur un type ouvert : exercice validé`. Expliquez pourquoi ce `switch` exige une branche `default`, alors que celui des formes s'en passait.
+
+> [!TIP]
+> **Ce qu'il faut retenir**
+> - Sur un type ouvert comme `Object`, le compilateur ne peut pas énumérer les cas possibles : la branche `default` est obligatoire.
+> - `default` ne reçoit pas `null` ; `case null, default` reprend le comportement d'une cascade de `instanceof`.
+> - Gardes, patterns de type et record patterns se combinent dans le même `switch`.
+
+Source : [JEP 441, Pattern Matching for switch](https://openjdk.org/jeps/441).
+
+## Corrigé - TP - Switch sur un type ouvert
+
+[Solution complète dans le dépôt](solutions/switch-type-ouvert/)
+
+**Emplacement** : `src/training/tableau/Afficheur.java`, depuis `exercices/switch-type-ouvert`. Le bloc ci-dessous remplace le fichier entier. Pour relancer la vérification, utilisez les commandes du début du chapitre.
+
+### Afficheur.java
+
+```java
+package training.tableau;
+
+/// Le tableau de bord reçoit des valeurs de types variés et les met en forme.
+final class Afficheur {
+
+    /// `Object` n'est pas une hiérarchie fermée : la branche `default` est
+    /// obligatoire. `default` ne reçoit pas `null` : `case null` le rejoint.
+    static String afficher(Object valeur) {
+        return switch (valeur) {
+            case Integer entier when entier < 0 -> "entier négatif : " + entier;
+            case Integer entier -> "entier : " + entier;
+            case String texte when texte.isBlank() -> "texte vide";
+            case String texte -> "texte : " + texte;
+            case Mesure(double nombre, String unite) -> nombre + " " + unite;
+            case null, default -> "valeur inconnue";
+        };
+    }
+}
+```
+
+Le test affiche alors sept lignes `OK`.
+
+**Réponse à la question de l'étape « Avant de continuer »** : `Shape` est scellée, donc le compilateur connaît la liste complète de ses types et vérifie que chacun a sa branche. `Object` peut recevoir n'importe quelle classe, présente ou future : aucune liste n'existe, et le compilateur exige une branche pour le reste.
+
 # TP - Collections séquencées
 
 `WaitingLine` est une file d'attente de tickets. Les tickets sont uniques et conservés dans leur ordre d'arrivée, d'où le `LinkedHashSet`. C'est tout ce qu'il y a à savoir pour commencer.
@@ -501,6 +616,138 @@ String last() {
 `List.copyOf` est là pour figer le résultat : `reversed()` rend une vue, qui suivrait les modifications ultérieures de la file.
 
 Le bonus change aussi l'exception sur une file vide : `getFirst()` et `getLast()` lèvent `NoSuchElementException`, alors que les méthodes initiales levaient `IllegalStateException`. Le test fourni ne couvre pas ce contrat. Si vous devez conserver l'exception d'origine, ajoutez une vérification `tickets.isEmpty()` qui lève `IllegalStateException("File vide")` avant l'accès.
+
+# TP - Table associative séquencée
+
+`Historique` garde les pages consultées dans un navigateur. Chaque page n'y figure qu'une fois, avec son nombre de visites, et la page visitée le plus récemment est en dernier, d'où le `LinkedHashMap`. Trois méthodes existent déjà, écrites avant Java 21 ; trois sont à écrire.
+
+Le TP « Collections séquencées » travaillait sur un ensemble. Celui-ci travaille sur une table associative, avec `SequencedMap`.
+
+Depuis la racine du dépôt :
+
+```
+cd exercices/table-sequencee
+```
+
+**Fichier à modifier** : `src/training/historique/Historique.java`.
+
+```
+javac -d out src/training/historique/*.java test/training/historique/*.java
+```
+
+```
+java -cp out training.historique.HistoriqueTest
+```
+
+Au premier lancement :
+
+```text
+OK    Compter deux visites de la même page
+OK    Placer la page revisitée en dernier
+ÉCHEC Trouver la page visitée il y a le plus longtemps
+ÉCHEC Oublier la page la plus ancienne et la renvoyer
+ÉCHEC Lister les pages de la plus récente à la plus ancienne
+3 vérification(s) en échec
+```
+
+Les deux premières lignes servent de filet pour l'étape 2.
+
+## Étape 1, constater ce que le type déclaré interdit
+
+Dans `visiter`, remplacez les deux lignes du corps par :
+
+```java
+visites.putLast(page, 1);
+```
+
+Relancez la compilation. Elle échoue :
+
+```text
+src/training/historique/Historique.java:15: error: cannot find symbol
+        visites.putLast(page, 1);
+               ^
+  symbol:   method putLast(String,int)
+  location: variable visites of type Map<String,Integer>
+1 error
+```
+
+L'objet est un `LinkedHashMap`, qui possède `putLast` depuis Java 21. Mais le champ est déclaré `Map`, et `Map` ne connaît aucun ordre.
+
+Déclarez le champ `SequencedMap<String, Integer>`, sans changer l'objet créé (`new LinkedHashMap<>()`), et remplacez l'import de `java.util.Map` par celui de `java.util.SequencedMap`. Relancez la compilation : l'erreur disparaît.
+
+## Étape 2, réécrire les méthodes existantes
+
+`visiter` : `putLast` avec le nombre de visites augmenté de 1. `putLast` place la page à la fin, qu'elle soit nouvelle ou déjà présente.
+
+`derniere` : la clé de `lastEntry()`.
+
+Les deux premières lignes du test doivent rester `OK`.
+
+## Étape 3, écrire les trois méthodes manquantes
+
+`plusAncienne` lit la clé de `firstEntry()`. `oublierPlusAncienne` retire la première entrée avec `pollFirstEntry()` et renvoie sa clé. `plusRecentesDAbord` copie dans une liste la vue inversée des clés, `sequencedKeySet().reversed()`.
+
+**Algorithme en français** : déclarer le champ comme une table séquencée, écrire à la fin avec l'opération dédiée, lire et retirer par le début, puis copier la vue inversée des clés dans une liste stable.
+
+**Avant de continuer** : la dernière ligne doit afficher `Table associative séquencée : exercice validé`. Expliquez pourquoi la vue inversée est copiée.
+
+> [!TIP]
+> **Ce qu'il faut retenir**
+> - Comme pour un ensemble, c'est le type déclaré qui rend visibles les opérations séquencées.
+> - `putLast` déplace une clé déjà présente : plus besoin de la retirer puis de la remettre.
+> - `firstEntry`, `lastEntry`, `pollFirstEntry` et `sequencedKeySet().reversed()` travaillent par les deux bouts.
+
+Source : [JEP 431, Sequenced Collections](https://openjdk.org/jeps/431).
+
+## Corrigé - TP - Table associative séquencée
+
+[Solution complète dans le dépôt](solutions/table-sequencee/)
+
+**Emplacement** : `src/training/historique/Historique.java`, depuis `exercices/table-sequencee`. Le bloc ci-dessous remplace le fichier entier. Pour relancer la vérification, utilisez les commandes du début du chapitre.
+
+### Historique.java
+
+```java
+package training.historique;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.SequencedMap;
+
+/// L'historique des pages consultées : chaque page n'y figure qu'une fois,
+/// avec son nombre de visites, la plus récemment visitée en dernier.
+final class Historique {
+    /// Déclaré `SequencedMap` : c'est ce type qui donne accès aux deux extrémités.
+    private final SequencedMap<String, Integer> visites = new LinkedHashMap<>();
+
+    /// `putLast` place la page à la fin, qu'elle soit nouvelle ou déjà présente.
+    void visiter(String page) {
+        visites.putLast(page, nombreDeVisites(page) + 1);
+    }
+
+    int nombreDeVisites(String page) {
+        return visites.getOrDefault(page, 0);
+    }
+
+    String derniere() {
+        return visites.lastEntry().getKey();
+    }
+
+    String plusAncienne() {
+        return visites.firstEntry().getKey();
+    }
+
+    String oublierPlusAncienne() {
+        return visites.pollFirstEntry().getKey();
+    }
+
+    List<String> plusRecentesDAbord() {
+        return List.copyOf(visites.sequencedKeySet().reversed());
+    }
+}
+```
+
+Le test affiche alors cinq lignes `OK`. La vue rendue par `reversed()` suivrait les modifications ultérieures de l'historique : `List.copyOf` fige le résultat au moment de l'appel.
 
 # TP - Javadoc Markdown
 
@@ -749,6 +996,267 @@ CapteurNomme(String nom) {
 
 Le champ est `final`, et il est pourtant affecté avant `super()` : c'est permis, et c'est ce qui garantit que la base ne verra jamais sa valeur par défaut.
 
+# TP - Variables anonymes
+
+`Configuration` lit un fichier de configuration déjà découpé en lignes. Une ligne est un `Parametre` (`clé=valeur`), un `Commentaire` ou une `LigneVide` : trois records qui implémentent l'interface scellée `Ligne`. Les lignes sont construites par le test, aucun fichier n'est lu.
+
+Depuis la racine du dépôt :
+
+```
+cd exercices/variables-anonymes
+```
+
+**Fichier à modifier** : `src/training/config/Configuration.java`.
+
+```
+javac -d out src/training/config/*.java test/training/config/*.java
+```
+
+```
+java -cp out training.config.ConfigurationTest
+```
+
+Au premier lancement :
+
+```text
+OK    Lire un port numérique
+OK    Revenir à 8080 sur un port non numérique
+OK    Garder la première valeur d'une clé en double
+ÉCHEC Donner la clé d'un paramètre
+ÉCHEC Répondre « (aucune) » pour un commentaire
+ÉCHEC Répondre « (aucune) » pour une ligne vide
+3 vérification(s) en échec
+```
+
+Les trois premières lignes servent de filet : les étapes 1 et 2 ne changent que la forme du code, et ces lignes doivent rester `OK`.
+
+## Étape 1, une exception dont on n'utilise rien
+
+Dans `port`, la variable `erreur` du `catch` est déclarée mais jamais lue. Remplacez-la par `_`.
+
+Le test ne change pas : c'est la relecture qui juge. Le code dit désormais que l'oubli est volontaire.
+
+## Étape 2, un paramètre de lambda inutilisé
+
+Dans `enTable`, la fonction de fusion reçoit les deux valeurs d'une clé en double et ne garde que la première : son second paramètre ne sert à rien. La règle de `_` vaut aussi pour un paramètre de lambda. Écrivez `(premiere, _) -> premiere`.
+
+Même juge qu'à l'étape 1 : la relecture.
+
+## Étape 3, la clé d'une ligne
+
+Écrivez `cleDe` avec un `switch` sans `default`. Pour un `Parametre`, déconstruisez le record en ignorant la valeur avec `_`, et renvoyez la clé. Pour un `Commentaire` ou une `LigneVide`, écrivez une seule branche, `case Commentaire _, LigneVide _`, qui renvoie `(aucune)`.
+
+**Algorithme en français** : remplacer chaque nom jamais lu par `_`, puis traiter les trois sortes de lignes dans un `switch` exhaustif, dont une branche regroupe les deux sortes qui n'ont pas de clé.
+
+**Avant de continuer** : la dernière ligne doit afficher `Variables et patterns anonymes : exercice validé`. Montrez les trois `_` de votre code et dites lesquels le test ne vérifie pas.
+
+> [!TIP]
+> **Ce qu'il faut retenir**
+> - `_` marque ce qui ne sera jamais relu : variable d'exception, paramètre de lambda, composant d'un record pattern.
+> - `case A _, B _` traite plusieurs types dans une même branche, sans `default` sur une hiérarchie scellée.
+> - Un test vérifie le comportement ; la lisibilité se juge en relisant.
+
+Source : [JEP 456, Unnamed Variables & Patterns](https://openjdk.org/jeps/456).
+
+## Corrigé - TP - Variables anonymes
+
+[Solution complète dans le dépôt](solutions/variables-anonymes/)
+
+**Emplacement** : `src/training/config/Configuration.java`, depuis `exercices/variables-anonymes`. Le bloc ci-dessous remplace le fichier entier. Pour relancer la vérification, utilisez les commandes du début du chapitre.
+
+### Configuration.java
+
+```java
+package training.config;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/// Lecture d'un fichier de configuration déjà découpé en lignes.
+final class Configuration {
+
+    static int port(String texte) {
+        try {
+            return Integer.parseInt(texte);
+        } catch (NumberFormatException _) {
+            return 8080;
+        }
+    }
+
+    static Map<String, String> enTable(List<Parametre> parametres) {
+        return parametres.stream()
+                .collect(Collectors.toMap(Parametre::cle, Parametre::valeur,
+                        (premiere, _) -> premiere));
+    }
+
+    static String cleDe(Ligne ligne) {
+        return switch (ligne) {
+            case Parametre(String cle, _) -> cle;
+            case Commentaire _, LigneVide _ -> "(aucune)";
+        };
+    }
+}
+```
+
+Le test affiche alors six lignes `OK`. Les deux premiers `_` ne changent aucun résultat : le test ne peut pas les vérifier.
+
+# TP - Programmation orientée données
+
+Le journal d'un compte utilisateur enregistre trois sortes d'événements : `Connexion`, `Deconnexion` et `EchecConnexion`. Ce sont trois records qui implémentent l'interface scellée `Evenement` : la liste est arrêtée. `Journal` lit ce journal ; ses deux méthodes sont à écrire. Le journal est une liste construite par le test, rien n'est stocké.
+
+Ce TP rassemble trois gestes : modéliser par des records scellés, traiter par un `switch` exhaustif, refuser une donnée invalide dès sa construction.
+
+Depuis la racine du dépôt :
+
+```
+cd exercices/programmation-orientee-donnees
+```
+
+**Fichiers à modifier** : `src/training/journal/Journal.java` et `src/training/journal/Evenement.java`.
+
+```
+javac -d out src/training/journal/*.java test/training/journal/*.java
+```
+
+```
+java -cp out training.journal.JournalTest
+```
+
+Au premier lancement :
+
+```text
+ÉCHEC Décrire une connexion
+ÉCHEC Décrire une déconnexion avec sa durée
+ÉCHEC Décrire un premier échec
+ÉCHEC Lever une alerte à partir de trois échecs
+ÉCHEC Totaliser les minutes de session d'un utilisateur
+ÉCHEC Refuser un échec de connexion dont la tentative vaut 0
+6 vérification(s) en échec
+```
+
+## Étape 1, décrire un événement
+
+Écrivez `decrire` avec un `switch` sans `default`, une branche par record, en déconstruisant chacun :
+
+| Événement | Texte attendu |
+|---|---|
+| `Connexion` | `connexion : <utilisateur>` |
+| `Deconnexion` | `déconnexion : <utilisateur> après <minutes> min` |
+| `EchecConnexion` dont la tentative vaut 3 ou plus | `alerte : <utilisateur>, <tentative> échecs` |
+| Autre `EchecConnexion` | `échec : <utilisateur>` |
+
+La branche gardée de l'alerte passe avant la branche générale de l'échec. Dans la branche générale, la tentative ne sert pas : ignorez-la avec `_`.
+
+## Étape 2, totaliser les minutes
+
+Écrivez `minutesDeSession`. Parcourez le journal ; pour chaque événement qui correspond à `Deconnexion(String qui, int minutes)` et dont `qui` est l'utilisateur demandé, ajoutez les minutes au total.
+
+## Étape 3, refuser la donnée invalide
+
+Dans `EchecConnexion`, écrivez un constructeur compact qui lève une `IllegalArgumentException` quand `tentative` vaut moins de 1. Un constructeur compact s'écrit sans liste de paramètres : `EchecConnexion { ... }`. Les composants y sont déjà accessibles par leur nom.
+
+## Étape 4, constater ce que la fermeture protège
+
+Ajoutez `ChangementDeMotDePasse` à la liste `permits` d'`Evenement`, puis le record :
+
+```java
+record ChangementDeMotDePasse(String utilisateur) implements Evenement {
+}
+```
+
+Relancez la compilation. Le compilateur refuse `decrire`, qui n'a pas de branche pour le nouvel événement :
+
+```text
+src/training/journal/Journal.java:11: error: the switch expression does not cover all possible input values
+        return switch (evenement) {
+               ^
+1 error
+```
+
+`minutesDeSession` compile toujours : un `instanceof` ne promet rien sur les autres types. Retirez l'ajout avant de continuer.
+
+**Algorithme en français** : un `switch` exhaustif qui déconstruit chaque record, la garde avant le cas général ; une boucle qui filtre les déconnexions de l'utilisateur ; un constructeur compact qui lève une exception sur la donnée invalide.
+
+**Avant de continuer** : la dernière ligne doit afficher `Programmation orientée données : exercice validé`. Expliquez pourquoi `decrire` a cessé de compiler à l'étape 4, et pas `minutesDeSession`.
+
+> [!TIP]
+> **Ce qu'il faut retenir**
+> - Records et interface scellée décrivent des données dont la liste des formes est arrêtée.
+> - Un `switch` exhaustif sur cette liste signale à la compilation chaque forme ajoutée et non traitée.
+> - Un constructeur compact empêche une donnée invalide d'exister, au lieu de la détecter plus tard.
+
+Source : [JEP 441, Pattern Matching for switch](https://openjdk.org/jeps/441).
+
+## Corrigé - TP - Programmation orientée données
+
+[Solution complète dans le dépôt](solutions/programmation-orientee-donnees/)
+
+**Emplacement** : `src/training/journal/`, depuis `exercices/programmation-orientee-donnees`. Chaque bloc ci-dessous remplace le fichier entier. Pour relancer la vérification, utilisez les commandes du début du chapitre.
+
+### Evenement.java
+
+```java
+package training.journal;
+
+/// Ce qui arrive au compte d'un utilisateur. La liste est arrêtée.
+sealed interface Evenement permits Connexion, Deconnexion, EchecConnexion {
+}
+
+record Connexion(String utilisateur) implements Evenement {
+}
+
+record Deconnexion(String utilisateur, int minutes) implements Evenement {
+}
+
+/// `tentative` compte les échecs consécutifs : 1 au premier échec.
+record EchecConnexion(String utilisateur, int tentative) implements Evenement {
+    /// Constructeur compact : la donnée invalide n'entre jamais dans le journal.
+    EchecConnexion {
+        if (tentative < 1) {
+            throw new IllegalArgumentException("tentative doit valoir au moins 1 : " + tentative);
+        }
+    }
+}
+```
+
+### Journal.java
+
+```java
+package training.journal;
+
+import java.util.List;
+
+/// Lecture du journal des événements d'un compte.
+final class Journal {
+
+    /// Pas de `default` : si un quatrième événement apparaît, ce `switch`
+    /// ne compile plus.
+    static String decrire(Evenement evenement) {
+        return switch (evenement) {
+            case Connexion(String utilisateur) -> "connexion : " + utilisateur;
+            case Deconnexion(String utilisateur, int minutes) ->
+                    "déconnexion : " + utilisateur + " après " + minutes + " min";
+            case EchecConnexion(String utilisateur, int tentative) when tentative >= 3 ->
+                    "alerte : " + utilisateur + ", " + tentative + " échecs";
+            case EchecConnexion(String utilisateur, _) -> "échec : " + utilisateur;
+        };
+    }
+
+    static int minutesDeSession(List<Evenement> journal, String utilisateur) {
+        int total = 0;
+        for (Evenement evenement : journal) {
+            if (evenement instanceof Deconnexion(String qui, int minutes) && qui.equals(utilisateur)) {
+                total += minutes;
+            }
+        }
+        return total;
+    }
+}
+```
+
+Le test affiche alors six lignes `OK`.
+
 # TP - Stream Gatherers
 
 ## Regrouper sans quitter le Stream
@@ -948,6 +1456,140 @@ Le `return true` du cas dupliqué ne veut pas dire « émis », il veut dire « 
 
 **Réponse au débriefing** : `ofSequential` convient à cette implémentation, qui mémorise les clés et transmet les relevés dans l'ordre de lecture. Une stratégie parallèle demanderait un état et un **combiner** adaptés à la règle du premier relevé ; fusionner simplement les ensembles de clés ne suffit pas à corriger des relevés déjà transmis. Préserver l'ordre n'interdit pas en soi le parallélisme. Voir le [contrat de Gatherer](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html).
 
+# TP - Gatherers du JDK et finisher
+
+`Cours` porte les chiffres quotidiens d'une action : cours de clôture, volumes échangés, variations d'un jour à l'autre. Une méthode existe déjà, écrite avant Java 24 ; deux sont à écrire. Les chiffres sont fournis par le test.
+
+Le TP « Stream Gatherers » a pratiqué `windowFixed` et un Gatherer sans finisher. Celui-ci pratique `windowSliding`, `scan`, et un Gatherer qui ne peut pas se passer de son finisher.
+
+Depuis la racine du dépôt :
+
+```
+cd exercices/gatherers-finisher
+```
+
+**Fichier à modifier** : `src/training/cours/Cours.java`.
+
+```
+javac -d out src/training/cours/*.java test/training/cours/*.java
+```
+
+```
+java -cp out training.cours.CoursTest
+```
+
+Au premier lancement :
+
+```text
+OK    Calculer les moyennes glissantes sur deux jours
+ÉCHEC Cumuler les volumes jour après jour
+ÉCHEC Regrouper les jours consécutifs de même tendance
+OK    Ne rien produire pour une période vide
+2 vérification(s) en échec
+```
+
+La première ligne sert de filet pour l'étape 1. La dernière passe dès le départ : une liste vide est justement la réponse attendue pour une période vide.
+
+## Étape 1, remplacer les boucles par une fenêtre glissante
+
+Réécrivez `moyennesGlissantes` : `gather(Gatherers.windowSliding(jours))`, puis transformez chaque fenêtre en sa moyenne. La première ligne doit rester `OK`.
+
+## Étape 2, cumuler les volumes
+
+Écrivez `volumesCumules` avec `gather(Gatherers.scan(() -> 0, Integer::sum))`, qui émet le total à chaque élément.
+
+## Étape 3, regrouper les jours de même tendance
+
+Une variation positive ou nulle est une hausse. Une hausse qui suit une hausse reste dans la même série ; une baisse qui suit une hausse ouvre une nouvelle série, et inversement.
+
+Écrivez `series` avec un Gatherer construit par `Gatherer.ofSequential(initializer, integrator, finisher)` :
+
+- l'**initializer** crée l'état : la série en cours, une liste vide ;
+- l'**integrator** reçoit chaque variation : si la série n'est pas vide et que la tendance change, il émet une copie de la série vers l'aval, puis la vide ; il ajoute ensuite la variation à la série et renvoie `true` ;
+- le **finisher** est appelé une fois, en fin d'entrée : il émet la série en cours si elle n'est pas vide.
+
+> [!NOTE]
+> **Question : que se passe-t-il sans finisher ?**
+> La dernière série n'est jamais émise, puisqu'aucun changement de tendance ne la ferme. La vérification de regroupement échoue alors : il manque la série `[2.0]`.
+
+**Algorithme en français** : une fenêtre glissante pour les moyennes, un cumul pour les volumes, et un Gatherer qui garde la série en cours, la ferme à chaque changement de tendance et émet la dernière en fin d'entrée.
+
+**Avant de continuer** : la dernière ligne doit afficher `Gatherers du JDK et finisher : exercice validé`. Expliquez pourquoi `series` a besoin d'un finisher alors que le Gatherer du TP « Stream Gatherers » s'en passait.
+
+> [!TIP]
+> **Ce qu'il faut retenir**
+> - `windowSliding` produit des fenêtres qui se chevauchent ; `scan` émet un résultat intermédiaire à chaque élément.
+> - Un Gatherer qui accumule des éléments avant de les émettre doit vider son état dans le finisher.
+> - Le finisher n'est appelé qu'une fois, après le dernier élément.
+
+Source : [JEP 485, Stream Gatherers](https://openjdk.org/jeps/485).
+
+## Corrigé - TP - Gatherers du JDK et finisher
+
+[Solution complète dans le dépôt](solutions/gatherers-finisher/)
+
+**Emplacement** : `src/training/cours/Cours.java`, depuis `exercices/gatherers-finisher`. Le bloc ci-dessous remplace le fichier entier. Pour relancer la vérification, utilisez les commandes du début du chapitre.
+
+### Cours.java
+
+```java
+package training.cours;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Gatherer;
+import java.util.stream.Gatherers;
+
+/// Les chiffres quotidiens d'une action : cours de clôture, volumes échangés,
+/// variations d'un jour à l'autre.
+final class Cours {
+
+    static List<Double> moyennesGlissantes(List<Double> cours, int jours) {
+        return cours.stream()
+                .gather(Gatherers.windowSliding(jours))
+                .map(fenetre -> fenetre.stream()
+                        .mapToDouble(Double::doubleValue)
+                        .average()
+                        .orElseThrow())
+                .toList();
+    }
+
+    static List<Integer> volumesCumules(List<Integer> volumes) {
+        return volumes.stream()
+                .gather(Gatherers.scan(() -> 0, Integer::sum))
+                .toList();
+    }
+
+    static List<List<Double>> series(List<Double> variations) {
+        return variations.stream()
+                .gather(memeTendance())
+                .toList();
+    }
+
+    /// État : la série en cours. L'integrator la ferme quand la tendance
+    /// change ; le finisher émet la dernière, qu'aucun changement ne ferme.
+    private static Gatherer<Double, ?, List<Double>> memeTendance() {
+        return Gatherer.ofSequential(
+                () -> new ArrayList<Double>(),
+                (serie, variation, aval) -> {
+                    if (!serie.isEmpty() && (serie.getLast() >= 0) != (variation >= 0)) {
+                        aval.push(List.copyOf(serie));
+                        serie.clear();
+                    }
+                    serie.add(variation);
+                    return true;
+                },
+                (serie, aval) -> {
+                    if (!serie.isEmpty()) {
+                        aval.push(List.copyOf(serie));
+                    }
+                });
+    }
+}
+```
+
+Le test affiche alors quatre lignes `OK`. Le Gatherer du TP « Stream Gatherers » émettait chaque élément retenu au moment où il le recevait : rien ne restait dans son état à la fin.
+
 # TP - Threads virtuels
 
 `LotDeTaches` reçoit une liste d'identifiants et exécute une tâche par identifiant. Chaque tâche attend 10 millisecondes, comme le ferait un appel réseau, puis rend son résultat.
@@ -1020,6 +1662,116 @@ try (var executeur = Executors.newFixedThreadPool(4)) {
 Le test doit désormais rendre tous les résultats et passer sous son seuil d'une seconde. La durée exacte dépend du poste et de sa charge ; ce seuil pédagogique n'est pas un benchmark de production. L'ordre des résultats vient de l'ordre de lecture des `Future`, pas de l'ordre d'exécution.
 
 **Réponse au débriefing** : les mêmes 1000 tâches occupées à **calculer** pendant 10 ms ne gagneraient rien. Un thread virtuel qui calcule ne libère pas son thread porteur, puisqu'il ne se bloque jamais. Le plancher devient le nombre de cœurs disponibles, et créer 1000 threads virtuels ne fait qu'ajouter de l'ordonnancement par-dessus. La bascule ne rend rien plus rapide, elle **cesse d'immobiliser un thread OS pendant une attente**.
+
+# TP - Verrou et attente
+
+`Guichet` traite des demandes. Chacune attend 50 millisecondes la réponse d'un service externe, simulée par `Thread.sleep`, puis s'ajoute au compteur des demandes traitées. Les threads virtuels sont déjà en place : `traiterTout` soumet chaque demande à un exécuteur qui crée un thread virtuel par tâche.
+
+Depuis la racine du dépôt :
+
+```
+cd exercices/verrou-et-attente
+```
+
+**Fichier à modifier** : `src/training/guichet/Guichet.java`.
+
+```
+javac -d out src/training/guichet/*.java test/training/guichet/*.java
+```
+
+```
+java -cp out training.guichet.GuichetTest
+```
+
+Au premier lancement :
+
+```text
+Durée mesurée : 5407 ms pour 100 demandes de 50 ms.
+OK    Compter les 100 demandes traitées
+ÉCHEC Traiter les 100 demandes en moins d'une seconde
+1 vérification(s) en échec
+```
+
+La durée est une mesure : votre chiffre sera différent, autour de cinq secondes. C'est l'ordre de grandeur qui compte.
+
+## Étape 1, expliquer la mesure
+
+Avant de toucher au code, répondez : pourquoi 100 demandes de 50 ms prennent-elles environ cinq secondes, alors que chacune a son thread virtuel ?
+
+Indice : lisez la déclaration de `traiter`.
+
+## Étape 2, sortir l'attente du verrou
+
+Retirez `synchronized` de `traiter`. Elle attend le service, puis appelle une nouvelle méthode `compter`, déclarée `synchronized`, qui ne fait qu'augmenter le compteur.
+
+**Algorithme en français** : garder le verrou sur la seule modification du compteur, et faire l'attente hors du verrou, pour que les demandes attendent ensemble.
+
+**Avant de continuer** : la dernière ligne doit afficher `Verrou et attente : exercice validé`, avec une durée de l'ordre de la centaine de millisecondes. Expliquez pourquoi `compter` reste `synchronized`.
+
+> [!TIP]
+> **Ce qu'il faut retenir**
+> - Un verrou partagé fait passer les tâches une par une, quel que soit le type de thread.
+> - Les threads virtuels ne servent que si les attentes peuvent se chevaucher.
+> - On ne retire pas un verrou nécessaire : on réduit ce qu'il couvre.
+
+Source : [JEP 444, Virtual Threads](https://openjdk.org/jeps/444).
+
+## Corrigé - TP - Verrou et attente
+
+[Solution complète dans le dépôt](solutions/verrou-et-attente/)
+
+**Emplacement** : `src/training/guichet/Guichet.java`, depuis `exercices/verrou-et-attente`. Le bloc ci-dessous remplace le fichier entier. Pour relancer la vérification, utilisez les commandes du début du chapitre.
+
+### Guichet.java
+
+```java
+package training.guichet;
+
+import java.util.concurrent.Executors;
+
+/// Un guichet traite des demandes. Chacune attend 50 ms la réponse d'un
+/// service externe, puis s'ajoute au compteur des demandes traitées.
+final class Guichet {
+    private int traitees = 0;
+
+    void traiterTout(int demandes) {
+        try (var executeur = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < demandes; i++) {
+                executeur.submit(this::traiter);
+            }
+        }
+    }
+
+    /// L'attente se fait hors du verrou : les demandes attendent ensemble.
+    private void traiter() {
+        attendreLeServiceExterne();
+        compter();
+    }
+
+    /// Le verrou ne protège plus que ce qu'il doit protéger : le compteur.
+    private synchronized void compter() {
+        traitees++;
+    }
+
+    synchronized int traitees() {
+        return traitees;
+    }
+
+    private static void attendreLeServiceExterne() {
+        try {
+            Thread.sleep(50);
+        } catch (InterruptedException interruption) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}
+```
+
+Mesuré en préparation : 81 ms au lieu de 5 407 ms.
+
+**Réponse à l'étape 1** : `traiter` est `synchronized`. Un seul thread à la fois peut y entrer, et il garde le verrou pendant toute l'attente. Les demandes passent donc une par une : 100 × 50 ms, soit cinq secondes.
+
+**Réponse à l'étape « Avant de continuer »** : `traitees++` n'est pas atomique. C'est une lecture, une addition, puis une écriture : deux threads peuvent lire la même valeur, et l'une des deux mises à jour est perdue. Le verrou reste, mais il ne protège plus que le compteur.
 
 # TP - Scoped Values
 
@@ -1230,3 +1982,212 @@ private String tracerUne(String etape) {
 ```
 
 **Réponse au débriefing** : le code ayant accès au `ThreadLocal` pouvait remplacer sa valeur par `set()`, et devait prévoir son retrait par `remove()`. `ScopedValue` ne propose pas de `set()` : il établit une liaison pour la durée de `call()` ou `run()`, puis restaure automatiquement l’état précédent. Une portée imbriquée peut établir une autre liaison temporaire ; l’objet transporté, lui, n’est pas rendu immuable. Le test d’absence de liaison reste utile pour vérifier le contrat du traitement.
+
+# TP - Synthèse des nouveautés
+
+Une médiathèque recommande des livres à ses lecteurs, à partir de son catalogue et de celui d'un partenaire. Ce TP rassemble dans un seul programme ce que la formation a montré : records et interface scellée, `switch` par pattern, threads virtuels, concurrence structurée et Gatherers.
+
+Le dossier contient quatre fichiers :
+
+- `Modele.java` : les records `Livre`, `Lecteur` et `Recommandation`, et l'interface scellée `Strategie` avec ses trois stratégies, `ParGenre`, `ParNote` et `ParAuteur` ;
+- `Sources.java` : les services consultés, simulés par une attente de 100 ms par catalogue et de 50 ms par fiche de lecteur ;
+- `Mediatheque.java` : le fichier à compléter, étape par étape ;
+- `MediathequeTest.java` : le test, qui vérifie chaque étape.
+
+Aucun réseau, aucune base : les attentes sont simulées.
+
+La concurrence structurée est en preview dans Java 25 : ce TP se compile et se lance avec les options de preview, dès le départ.
+
+Depuis la racine du dépôt :
+
+```
+cd exercices/synthese
+```
+
+**Fichier à modifier** : `src/training/mediatheque/Mediatheque.java`.
+
+```
+javac --release 25 --enable-preview -d out src/training/mediatheque/*.java test/training/mediatheque/*.java
+```
+
+```
+java --enable-preview -cp out training.mediatheque.MediathequeTest
+```
+
+Au premier lancement :
+
+```text
+ÉCHEC Étape 1 : retenir un livre d'un genre suivi, avec sa note pour score
+ÉCHEC Étape 1 : écarter un livre sous la note minimale, avec un score nul
+ÉCHEC Étape 1 : retenir un livre de l'auteur demandé
+ÉCHEC Étape 2 : recommander les livres non lus du genre, du meilleur au moins bon
+Durée mesurée : 107 ms pour deux catalogues de 100 ms.
+OK    Étape 3 : fusionner les deux catalogues sans doublon
+OK    Étape 3 : charger les deux catalogues en parallèle, en moins de 180 ms
+Durée mesurée : 0 ms pour 200 fiches de 50 ms.
+ÉCHEC Étape 4 : une liste par lecteur, dans l'ordre des noms
+ÉCHEC Étape 4 : traiter les 200 lecteurs en moins d'une seconde
+ÉCHEC Étape 5 : découper cinq recommandations en pages de deux, la dernière incomplète
+7 vérification(s) en échec
+```
+
+Les deux lignes de l'étape 3 servent de filet : le code de départ charge déjà les deux catalogues en parallèle, avec `CompletableFuture`. L'étape 3 le réécrit. Les 0 ms de l'étape 4 viennent de la méthode de départ, qui ne charge encore aucune fiche.
+
+## Étape 1, évaluer un livre
+
+Écrivez `evaluer` avec un `switch` sur la stratégie, sans `default`. Une branche gardée par stratégie retient le livre, avec sa note pour score et une raison : `genre sf`, `note 4.4` ou `auteur Asimov`. Une dernière branche, `case ParGenre _, ParNote _, ParAuteur _`, écarte le livre avec un score nul et la raison `écarté`.
+
+## Étape 2, recommander à un lecteur
+
+Écrivez `recommander` : gardez les livres dont l'identifiant n'est pas dans `lus`, évaluez-les, ne gardez que les scores positifs, et triez du plus haut score au plus bas.
+
+## Étape 3, charger les catalogues avec la concurrence structurée
+
+Réécrivez `chargerCatalogue` avec `StructuredTaskScope.open()` : un `fork` par catalogue, `join()`, puis la fusion des deux résultats avec `fusionner`. Les deux lignes de l'étape 3 doivent rester `OK`.
+
+À la compilation, `javac` signale l'usage d'une preview :
+
+```text
+Note: src/training/mediatheque/Mediatheque.java uses preview features of Java SE 25.
+Note: Recompile with -Xlint:preview for details.
+```
+
+Ce n'est pas une erreur. Puis faites échouer le partenaire : remplacez le corps de `cataloguePartenaire`, dans `Sources.java`, par :
+
+```java
+throw new IllegalStateException("partenaire indisponible");
+```
+
+Relancez. Le chargement lève une `StructuredTaskScope$FailedException`, dont la cause est l'exception du partenaire. Remettez ensuite le corps d'origine.
+
+> [!NOTE]
+> **Question : qu'est devenu le chargement local ?**
+> Il a été annulé. Le scope ouvert par `open()` échoue au premier échec : il annule les tâches encore en cours, puis `join()` lève l'exception. Mesuré en préparation : quand le partenaire échoue tout de suite, le chargement s'arrête en 26 ms au lieu de 100.
+
+## Étape 4, recommander à 200 lecteurs
+
+Chaque fiche de lecteur attend 50 ms : en séquentiel, 200 lecteurs prendraient dix secondes. Écrivez `recommanderATous` avec un exécuteur qui crée un thread virtuel par tâche. Chaque tâche charge la fiche d'un lecteur avec `Sources.fiche`, puis appelle `recommander` avec la stratégie `ParGenre` de ses genres préférés. Rangez les résultats dans un `LinkedHashMap`, pour garder l'ordre des noms.
+
+## Étape 5, découper en pages
+
+Écrivez `pages` avec `gather(Gatherers.windowFixed(taille))`.
+
+**Algorithme en français** : un `switch` exhaustif qui évalue un livre selon sa stratégie ; un pipeline qui filtre, évalue et trie ; deux chargements liés dans un même scope ; une tâche par lecteur sur des threads virtuels ; un découpage en lots fixes.
+
+**Avant de continuer** : la dernière ligne doit afficher `Synthèse des nouveautés : exercice validé`. Comparez l'étape 3 avant et après votre réécriture : qu'est-ce qui change quand le partenaire échoue ?
+
+> [!TIP]
+> **Ce qu'il faut retenir**
+> - Les nouveautés se combinent : des données scellées, un `switch` exhaustif pour les traiter, des threads virtuels pour les attentes, un Gatherer pour la mise en forme.
+> - La concurrence structurée traite deux chargements comme une seule unité : un échec annule l'autre.
+> - Elle reste une preview dans Java 25 : à essayer, pas à installer dans du code de production.
+
+Source : [JEP 505, Structured Concurrency (Fifth Preview)](https://openjdk.org/jeps/505).
+
+## Corrigé - TP - Synthèse des nouveautés
+
+[Solution complète dans le dépôt](solutions/synthese/)
+
+**Emplacement** : `src/training/mediatheque/Mediatheque.java`, depuis `exercices/synthese`. Le bloc ci-dessous remplace le fichier entier. Pour relancer la vérification, utilisez les commandes du début du chapitre.
+
+### Mediatheque.java
+
+```java
+package training.mediatheque;
+
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.StructuredTaskScope;
+import java.util.concurrent.StructuredTaskScope.Subtask;
+import java.util.stream.Gatherers;
+
+/// Une médiathèque recommande des livres à ses lecteurs.
+final class Mediatheque {
+
+    /// Variante B : les deux chargements vivent et meurent ensemble.
+    /// Si l'un échoue, l'autre est annulé et `join` lève l'exception.
+    static List<Livre> chargerCatalogue() {
+        try (var scope = StructuredTaskScope.open()) {
+            Subtask<List<Livre>> local = scope.fork(Sources::catalogueLocal);
+            Subtask<List<Livre>> partenaire = scope.fork(Sources::cataloguePartenaire);
+            scope.join();
+            return fusionner(local.get(), partenaire.get());
+        } catch (InterruptedException interruption) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Chargement interrompu", interruption);
+        }
+    }
+
+    static Recommandation evaluer(Livre livre, Strategie strategie) {
+        return switch (strategie) {
+            case ParGenre(Set<String> genres) when genres.contains(livre.genre()) ->
+                    new Recommandation(livre, livre.note(), "genre " + livre.genre());
+            case ParNote(double minimum) when livre.note() >= minimum ->
+                    new Recommandation(livre, livre.note(), "note " + livre.note());
+            case ParAuteur(String auteur) when auteur.equals(livre.auteur()) ->
+                    new Recommandation(livre, livre.note(), "auteur " + auteur);
+            case ParGenre _, ParNote _, ParAuteur _ -> new Recommandation(livre, 0, "écarté");
+        };
+    }
+
+    static List<Recommandation> recommander(Lecteur lecteur, List<Livre> catalogue, Strategie strategie) {
+        return catalogue.stream()
+                .filter(livre -> !lecteur.lus().contains(livre.id()))
+                .map(livre -> evaluer(livre, strategie))
+                .filter(recommandation -> recommandation.score() > 0)
+                .sorted(Comparator.comparingDouble(Recommandation::score).reversed())
+                .toList();
+    }
+
+    static List<Livre> fusionner(List<Livre> premier, List<Livre> second) {
+        Map<String, Livre> parIdentifiant = new LinkedHashMap<>();
+        for (Livre livre : premier) {
+            parIdentifiant.putIfAbsent(livre.id(), livre);
+        }
+        for (Livre livre : second) {
+            parIdentifiant.putIfAbsent(livre.id(), livre);
+        }
+        return List.copyOf(parIdentifiant.values());
+    }
+
+    /// Chaque tâche attend la fiche de son lecteur : c'est l'attente qui
+    /// justifie un thread virtuel par tâche.
+    static Map<String, List<Recommandation>> recommanderATous(List<String> noms, List<Livre> catalogue) {
+        try (var executeur = Executors.newVirtualThreadPerTaskExecutor()) {
+            Map<String, Future<List<Recommandation>>> enCours = new LinkedHashMap<>();
+            for (String nom : noms) {
+                enCours.put(nom, executeur.submit(() -> {
+                    Lecteur lecteur = Sources.fiche(nom);
+                    return recommander(lecteur, catalogue, new ParGenre(lecteur.genresPreferes()));
+                }));
+            }
+            Map<String, List<Recommandation>> resultats = new LinkedHashMap<>();
+            for (var entree : enCours.entrySet()) {
+                resultats.put(entree.getKey(), entree.getValue().get());
+            }
+            return resultats;
+        } catch (InterruptedException interruption) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Recommandations interrompues", interruption);
+        } catch (ExecutionException echec) {
+            throw new IllegalStateException("Recommandations en échec", echec);
+        }
+    }
+
+    static List<List<Recommandation>> pages(List<Recommandation> recommandations, int taille) {
+        return recommandations.stream()
+                .gather(Gatherers.windowFixed(taille))
+                .toList();
+    }
+}
+```
+
+Le test affiche alors onze lignes `OK`.
+
+**Réponse à l'étape « Avant de continuer »** : dans les deux versions, les catalogues se chargent en parallèle, en un peu plus de 100 ms. Avec `CompletableFuture`, rien ne lie les deux tâches : l'échec du partenaire laisse le chargement local aller à son terme, et l'exception n'arrive qu'après lui (mesuré en préparation : 110 ms, chargement local terminé). Avec la concurrence structurée, les deux chargements forment une seule unité : l'échec de l'un annule l'autre, et l'exception remonte par `join()`.

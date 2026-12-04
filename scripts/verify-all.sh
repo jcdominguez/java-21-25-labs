@@ -77,6 +77,44 @@ compile_and_run "$REPO_DIR/solutions/stream-gatherers" "training.releves.SerieDe
 compile_and_run "$REPO_DIR/solutions/threads-virtuels" "training.taches.LotDeTachesTest"
 compile_and_run "$REPO_DIR/solutions/scoped-values" "training.contexte.TraitementTraceTest"
 
+# TP complémentaires
+
+compile_starter "$REPO_DIR/exercices/switch-type-ouvert" \
+  "training.tableau.AfficheurTest" \
+  "Signaler un texte vide ou fait d'espaces"
+compile_starter "$REPO_DIR/exercices/table-sequencee" \
+  "training.historique.HistoriqueTest" \
+  "Trouver la page visitée il y a le plus longtemps"
+compile_starter "$REPO_DIR/exercices/variables-anonymes" \
+  "training.config.ConfigurationTest" \
+  "Donner la clé d'un paramètre"
+compile_starter "$REPO_DIR/exercices/programmation-orientee-donnees" \
+  "training.journal.JournalTest" \
+  "Décrire une connexion"
+compile_starter "$REPO_DIR/exercices/gatherers-finisher" \
+  "training.cours.CoursTest" \
+  "Cumuler les volumes jour après jour"
+compile_starter "$REPO_DIR/exercices/verrou-et-attente" \
+  "training.guichet.GuichetTest" \
+  "Traiter les 100 demandes en moins d'une seconde"
+compile_starter "$REPO_DIR/exercices/synthese" \
+  "training.mediatheque.MediathequeTest" \
+  "Étape 1 : retenir un livre d'un genre suivi"
+
+compile_and_run "$REPO_DIR/solutions/switch-type-ouvert" "training.tableau.AfficheurTest"
+compile_and_run "$REPO_DIR/solutions/table-sequencee" "training.historique.HistoriqueTest"
+compile_and_run "$REPO_DIR/solutions/variables-anonymes" "training.config.ConfigurationTest"
+compile_and_run "$REPO_DIR/solutions/programmation-orientee-donnees" "training.journal.JournalTest"
+compile_and_run "$REPO_DIR/solutions/gatherers-finisher" "training.cours.CoursTest"
+compile_and_run "$REPO_DIR/solutions/verrou-et-attente" "training.guichet.GuichetTest"
+
+# La solution de la synthèse utilise la concurrence structurée, en preview dans Java 25.
+SYNTHESE_OUTPUT="$BUILD_DIR/synthese"
+mkdir -p "$SYNTHESE_OUTPUT"
+find "$REPO_DIR/solutions/synthese/src" "$REPO_DIR/solutions/synthese/test" -name '*.java' -print0 \
+  | xargs -0 javac --release 25 --enable-preview -d "$SYNTHESE_OUTPUT"
+java --enable-preview -cp "$SYNTHESE_OUTPUT" training.mediatheque.MediathequeTest
+
 # Trois exercices dont le juge n'est pas un test
 
 starter_ne_compile_pas() {

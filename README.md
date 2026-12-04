@@ -66,6 +66,13 @@ Chaque exercice est indépendant. Il n'existe ni application globale, ni base de
 | `stream-gatherers` | Stream Gatherers | Test de comportement |
 | `threads-virtuels` | Threads virtuels | Résultat et durée mesurée |
 | `scoped-values` | Scoped Values | Test de comportement |
+| `switch-type-ouvert` | `switch` sur un type non scellé, `case null` | Test de comportement et relecture |
+| `table-sequencee` | `SequencedMap` | Compilateur puis test |
+| `variables-anonymes` | Variables et patterns anonymes | Relecture puis test |
+| `programmation-orientee-donnees` | Types scellés, record patterns, constructeur compact | Test puis compilateur |
+| `gatherers-finisher` | Gatherers du JDK, finisher | Test de comportement |
+| `verrou-et-attente` | Verrou tenu pendant une attente | Résultat et durée mesurée |
+| `synthese` | Synthèse, dont la concurrence structurée (preview) | Test de comportement et relecture |
 
 Le Guide donne, pour chaque dossier, la commande exacte, le résultat initial attendu, l'algorithme en français et le corrigé.
 
