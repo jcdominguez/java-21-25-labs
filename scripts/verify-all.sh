@@ -149,7 +149,7 @@ echo "Javadoc Markdown de la solution rendue en HTML, comme attendu."
 DEMO_OUTPUT="$BUILD_DIR/demos"
 mkdir -p "$DEMO_OUTPUT"
 find "$REPO_DIR/demos" -name '*.java' -print0 \
-  | xargs -0 javac --release 25 -d "$DEMO_OUTPUT"
+  | xargs -0 javac --release 25 --enable-preview -Xlint:-preview -d "$DEMO_OUTPUT"
 
 java -cp "$DEMO_OUTPUT" CompactHello
 java -cp "$DEMO_OUTPUT" UnnamedVariablesDemo
@@ -160,6 +160,8 @@ java -cp "$DEMO_OUTPUT" KemDemo
 java -cp "$DEMO_OUTPUT" KdfDemo
 java --enable-native-access=ALL-UNNAMED -cp "$DEMO_OUTPUT" FfmStrlenDemo
 java -cp "$DEMO_OUTPUT" ClassFileDemo
+java -cp "$DEMO_OUTPUT" SansScopeDemo
+java --enable-preview -cp "$DEMO_OUTPUT" HeritageScopedValueDemo
 
 JAVADOC_OUTPUT="$BUILD_DIR/javadoc"
 javadoc -quiet -d "$JAVADOC_OUTPUT" "$REPO_DIR/demos/MarkdownDocsDemo.java"

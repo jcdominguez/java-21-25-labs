@@ -88,7 +88,8 @@ Le dossier `demos/` complète les exercices avec des exemples sur :
 - les Stream Gatherers ;
 - la Foreign Function & Memory API ;
 - la Class-File API ;
-- KEM et KDF.
+- KEM et KDF ;
+- la concurrence structurée : trois `Future` sans scope, et l'héritage d'une Scoped Value par une tâche lancée avec `fork` (preview, lancement avec `--enable-preview`).
 
 Les commandes et les résultats attendus sont indiqués dans le Guide.
 
