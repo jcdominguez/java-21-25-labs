@@ -235,6 +235,20 @@ record Ellipse(double a, double b) implements Shape {
 <p>Retirez uniquement la branche <code>default</code>, <code>Ellipse</code> du <code>permits</code> et la déclaration du record <code>Ellipse</code>. Conservez les quatre records existants et votre <code>switch</code> corrigé ; recompilez et relancez pour retrouver la validation.</p>
 <p>Pour recommencer volontairement tout le sujet depuis son état initial, la commande suivante est une autre possibilité, mais elle efface aussi votre solution. Lancez-la seulement depuis <code>exercices/pattern-matching-switch</code> :</p>
 <div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Z2l0IHJlc3RvcmUgLg==">Copier</button></div><pre class="cmd"><code>git restore .</code></pre></div>
+<p><strong>Questions de débriefing</strong> :</p>
+<ul>
+<li>Dans <code>case Circle circle</code>, où est le pattern ? Que désigne <code>circle</code> ?</li>
+<li>Pourquoi l&#39;oubli de <code>Triangle</code> empêche-t-il la compilation sans <code>default</code> ?</li>
+<li>Pourquoi faut-il un test pour le carré de côté nul ?</li>
+<li>Quel effet a eu le <code>default</code> lors de l&#39;ajout d&#39;<code>Ellipse</code> ?</li>
+</ul>
+<p><strong>Réponses au débriefing</strong> :</p>
+<ul>
+<li>Le pattern est <code>Circle circle</code> : il teste le type de la forme reçue et, s&#39;il correspond, nomme <code>circle</code> cette même forme, déjà vue comme un <code>Circle</code>.</li>
+<li><code>Shape</code> est <code>sealed</code> : le compilateur connaît tous ses types et exige une branche pour chacun.</li>
+<li>Le compilateur vérifie les types, pas la règle du côté nul : seul un test la vérifie.</li>
+<li>La compilation est repassée au vert : <code>Ellipse</code> serait décrite <code>forme inconnue</code>, sans que rien ne le signale.</li>
+</ul>
 <aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
 <ul>
 <li><code>sealed</code> arrête la liste des types possibles, et c&#39;est cette liste qui rend le <code>switch</code> vérifiable.</li>
@@ -966,9 +980,15 @@ OK    Découper en fenêtres fixes de deux valeurs
 </div><p><code>Set.add</code> renvoie <code>true</code> si la clé est nouvelle. Dans ce cas, <code>aval.push(element)</code> transmet le relevé et renvoie si l&#39;aval accepte encore des éléments ; retourner ce booléen respecte sa demande d&#39;arrêt. Pour un doublon, n&#39;appelez pas <code>push</code>, mais retournez <code>true</code> pour poursuivre jusqu&#39;au capteur suivant. Un <code>false</code> signifierait « arrêter », pas « ignorer ce relevé ».</p>
 <p>L&#39;état doit être créé dans l&#39;initializer, pas capturé depuis un ensemble extérieur. Ainsi, réutiliser le même Gatherer pour une seconde évaluation séquentielle repart sans capteur mémorisé. Les fabriques permettent d&#39;omettre les rôles inutiles : ici <code>ofSequential</code> reçoit seulement l&#39;initializer et l&#39;integrator.</p>
 <p>La ligne verte n&#39;est pas un cadeau, c&#39;est un filet : elle utilise <code>windowFixed</code>, fourni par le JDK, et garantit que votre modification ne casse pas le reste du pipeline. Elle montre au passage que la dernière fenêtre incomplète est conservée, et non jetée.</p>
-<p><strong>Question de débriefing</strong> : pourquoi ce gatherer est-il construit avec <code>ofSequential</code>, et que faudrait-il fournir de plus pour qu&#39;il supporte un flux parallèle ?</p>
 <p><strong>Algorithme en français</strong> : créer un ensemble de clés pour une évaluation du pipeline ; pour chaque relevé, transmettre le premier portant une clé nouvelle et ignorer les suivants ; continuer jusqu&#39;à la fin du flux.</p>
-<p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Stream Gatherers validé</code>. Expliquez pourquoi un doublon ne doit rien émettre mais doit laisser continuer le flux.</p>
+<p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Stream Gatherers validé</code>.</p>
+<p><strong>Questions de débriefing</strong> :</p>
+<ul>
+<li>Où vit la mémoire des capteurs vus, et quand est-elle créée ?</li>
+<li>Pourquoi un doublon conduit-il à <code>return true</code> ?</li>
+<li>Une seconde utilisation du Gatherer doit-elle se souvenir de la première ?</li>
+<li>Pourquoi ce gatherer est-il construit avec <code>ofSequential</code>, et que faudrait-il fournir de plus pour qu&#39;il supporte un flux parallèle ?</li>
+</ul>
 <aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
 <ul>
 <li>Un Gatherer étend un pipeline par une opération intermédiaire personnalisée.</li>
@@ -1012,7 +1032,13 @@ Stream.iterate(1, n -&gt; n + 1).gather(Gatherer.ofSequential(Gatherer.Integrato
     );
 }</code></pre></div>
 <p>Le <code>return true</code> du cas dupliqué ne veut pas dire « émis », il veut dire « continue » : l&#39;intégrateur rend <code>false</code> uniquement pour demander l&#39;arrêt anticipé du flux.</p>
-<p><strong>Réponse au débriefing</strong> : <code>ofSequential</code> convient à cette implémentation, qui mémorise les clés et transmet les relevés dans l&#39;ordre de lecture. Une stratégie parallèle demanderait un état et un <strong>combiner</strong> adaptés à la règle du premier relevé ; fusionner simplement les ensembles de clés ne suffit pas à corriger des relevés déjà transmis. Préserver l&#39;ordre n&#39;interdit pas en soi le parallélisme. Voir le <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html">contrat de Gatherer</a>.</p>
+<p><strong>Réponses au débriefing</strong> :</p>
+<ul>
+<li>Dans l&#39;état créé par l&#39;initializer, au début de chaque évaluation du pipeline.</li>
+<li><code>true</code> veut dire « continuer » : le relevé n&#39;est pas transmis, la lecture se poursuit.</li>
+<li>Non : chaque évaluation repart d&#39;un ensemble vide.</li>
+<li><code>ofSequential</code> convient à cette implémentation, qui mémorise les clés et transmet les relevés dans l&#39;ordre de lecture. Une stratégie parallèle demanderait un état et un <strong>combiner</strong> adaptés à la règle du premier relevé ; fusionner simplement les ensembles de clés ne suffit pas à corriger des relevés déjà transmis. Préserver l&#39;ordre n&#39;interdit pas en soi le parallélisme. Voir le <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html">contrat de Gatherer</a>.</li>
+</ul>
 </div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---gatherers-du-jdk-et-finisher">TP - Gatherers du JDK et finisher</h1></div><div class="chapter-intro">
 <p><code>Cours</code> porte les chiffres quotidiens d&#39;une action : cours de clôture, volumes échangés, variations d&#39;un jour à l&#39;autre. Une méthode existe déjà, écrite avant Java 24 ; deux sont à écrire. Les chiffres sont fournis par le test.</p>
 <p>Le TP « Stream Gatherers » a pratiqué <code>windowFixed</code> et un Gatherer sans finisher. Celui-ci pratique <code>windowSliding</code>, <code>scan</code>, et un Gatherer qui ne peut pas se passer de son finisher.</p>
@@ -1126,9 +1152,14 @@ OK    Rendre les 1000 résultats dans l&#39;ordre des identifiants
 <p>Le point à remarquer avant d&#39;écrire quoi que ce soit : <strong>le test n&#39;inspecte pas le type des threads</strong>. Aucun compteur ni <code>isVirtual()</code> ; il mesure la durée autour de l&#39;appel. Un pool de quatre threads répartit 1000 attentes de 10 ms en quatre files, soit un plancher théorique proche de 2,5 secondes. Un exécuteur créant un thread virtuel par tâche permet à beaucoup de ces attentes de se chevaucher. Leur démarrage n&#39;est pas simultané, et la durée dépend du poste.</p>
 <p>Un thread de plateforme mobilise un thread du système d&#39;exploitation. Un thread virtuel est géré par la JVM et s&#39;exécute sur un thread de plateforme appelé <strong>porteur</strong>. Lors d&#39;une attente prise en charge, il peut se détacher ; le porteur exécute alors un autre thread virtuel. Ce mécanisme augmente le nombre d&#39;opérations en attente que le service peut supporter, sans ajouter de capacité CPU.</p>
 <p>Un seul geste est demandé, et il ne touche ni à la méthode qui attend, ni au corps des tâches, ni au test.</p>
-<p><strong>Question de débriefing</strong> : la même bascule appliquée à 1000 calculs de 10 millisecondes de CPU, et non d&#39;attente, ne gagnerait rien. Pourquoi ?</p>
 <p><strong>Algorithme en français</strong> : remplacer le pool fixe par un exécuteur créant un thread virtuel par tâche, conserver la collecte des <code>Future</code> dans le même ordre, puis comparer la durée mesurée.</p>
 <p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Threads virtuels validé</code>. Les résultats gardent l&#39;ordre demandé et la durée passe sous le seuil pédagogique du test.</p>
+<p><strong>Questions de débriefing</strong> :</p>
+<ul>
+<li>Qu&#39;est-ce qui a changé dans le code, et qu&#39;est-ce qui n&#39;a pas changé ?</li>
+<li>Pourquoi la durée passe-t-elle d&#39;environ trois secondes à quelques dizaines de millisecondes ?</li>
+<li>La même bascule appliquée à 1000 calculs de 10 millisecondes de CPU, et non d&#39;attente, ne gagnerait rien. Pourquoi ?</li>
+</ul>
 <aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
 <ul>
 <li>Les threads virtuels augmentent la capacité des traitements qui passent du temps à attendre.</li>
@@ -1145,7 +1176,12 @@ OK    Rendre les 1000 résultats dans l&#39;ordre des identifiants
 <p>à la place de :</p>
 <div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="dHJ5ICh2YXIgZXhlY3V0ZXVyID0gRXhlY3V0b3JzLm5ld0ZpeGVkVGhyZWFkUG9vbCg0KSkgew==">Copier</button></div><pre><code class="language-java">try (var executeur = Executors.newFixedThreadPool(4)) {</code></pre></div>
 <p>Le test doit désormais rendre tous les résultats et passer sous son seuil d&#39;une seconde. La durée exacte dépend du poste et de sa charge ; ce seuil pédagogique n&#39;est pas un benchmark de production. L&#39;ordre des résultats vient de l&#39;ordre de lecture des <code>Future</code>, pas de l&#39;ordre d&#39;exécution.</p>
-<p><strong>Réponse au débriefing</strong> : les mêmes 1000 tâches occupées à <strong>calculer</strong> pendant 10 ms ne gagneraient rien. Un thread virtuel qui calcule ne libère pas son thread porteur, puisqu&#39;il ne se bloque jamais. Le plancher devient le nombre de cœurs disponibles, et créer 1000 threads virtuels ne fait qu&#39;ajouter de l&#39;ordonnancement par-dessus. La bascule ne rend rien plus rapide, elle <strong>cesse d&#39;immobiliser un thread OS pendant une attente</strong>.</p>
+<p><strong>Réponses au débriefing</strong> :</p>
+<ul>
+<li>Une seule ligne change : l&#39;exécuteur. Le corps des tâches, le test et l&#39;ordre des résultats restent les mêmes ; l&#39;ordre vient de la lecture des <code>Future</code>.</li>
+<li>Les 1000 tâches attendent en même temps : chaque attente libère son porteur, qui sert une autre tâche. Rien ne s&#39;exécute plus vite, les tâches attendent moins longtemps leur tour.</li>
+<li>Les mêmes 1000 tâches occupées à <strong>calculer</strong> pendant 10 ms ne gagneraient rien. Un thread virtuel qui calcule ne libère pas son thread porteur, puisqu&#39;il ne se bloque jamais. Le plancher devient le nombre de cœurs disponibles, et créer 1000 threads virtuels ne fait qu&#39;ajouter de l&#39;ordonnancement par-dessus. La bascule ne rend rien plus rapide, elle <strong>cesse d&#39;immobiliser un thread OS pendant une attente</strong>.</li>
+</ul>
 </div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---verrou-et-attente">TP - Verrou et attente</h1></div><div class="chapter-intro">
 <p><code>Guichet</code> traite des demandes. Chacune attend 50 millisecondes la réponse d&#39;un service externe, simulée par <code>Thread.sleep</code>, puis s&#39;ajoute au compteur des demandes traitées. Les threads virtuels sont déjà en place : <code>traiterTout</code> soumet chaque demande à un exécuteur qui crée un thread virtuel par tâche.</p>
 <p>Depuis la racine du dépôt :</p>
@@ -1339,9 +1375,15 @@ OK    Ne laisser aucune liaison après le traitement
 <p>La ligne verte est un filet : le code de départ retire son <code>ThreadLocal</code> dans un <code>finally</code>, et la vérification garantit que la nouvelle version ne laisse pas fuir davantage.</p>
 <p>Ce test observe l&#39;absence de contexte dans le thread appelant après un traitement réussi ; il ne teste pas toutes les sorties exceptionnelles ni les tâches filles. L&#39;exemple précédent et le contrat de l&#39;API expliquent la fin de liaison en cas d&#39;exception.</p>
 <p>Dans <code>TraitementTrace.java</code>, modifiez le champ <code>CONTEXTE</code>, l&#39;établissement de la liaison dans la lambda soumise, <code>contexteLie()</code> et <code>tracerUne()</code>. Retirez <code>CONTEXTE.set(...)</code> et le <code>finally</code> de nettoyage, en conservant la fermeture de l&#39;exécuteur et les <code>catch</code>. La lambda capture la donnée <code>contexte</code> ; le <code>where</code> exécuté <strong>dans la tâche</strong> crée sa liaison. <code>call()</code> renvoie la trace, contrairement à <code>run()</code> qui ne renvoie pas de résultat.</p>
-<p><strong>Question de débriefing</strong> : qu&#39;est-ce qu&#39;un <code>ScopedValue</code> interdit, qu&#39;un <code>ThreadLocal</code> autorisait ?</p>
 <p><strong>Algorithme en français</strong> : remplacer la clé mutable par une <code>ScopedValue</code>, capturer le contexte dans la lambda de chaque tâche, établir la liaison dans cette tâche autour de l&#39;appel qui doit la lire, puis supprimer le nettoyage manuel devenu inutile.</p>
 <p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Scoped Values validé</code>. Chaque trace retrouve son identifiant, et le thread appelant ne conserve pas de contexte après l&#39;appel.</p>
+<p><strong>Questions de débriefing</strong> :</p>
+<ul>
+<li>Pourquoi le <code>ThreadLocal</code> de départ donnait-il <code>absent</code> dans chaque tâche ?</li>
+<li>Qu&#39;avez-vous pu supprimer du code en passant à <code>ScopedValue</code> ?</li>
+<li>Est-ce la faute des threads virtuels ?</li>
+<li>Qu&#39;est-ce qu&#39;un <code>ScopedValue</code> interdit, qu&#39;un <code>ThreadLocal</code> autorisait ?</li>
+</ul>
 <aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
 <ul>
 <li>Une liaison rend une valeur accessible aux appels descendants pendant un bloc borné.</li>
@@ -1369,7 +1411,13 @@ encours.add(executeur.submit(() -&gt;
     ContexteRequete contexte = CONTEXTE.get();
     return contexte.identifiant() + &quot;:&quot; + etape;
 }</code></pre></div>
-<p><strong>Réponse au débriefing</strong> : le code ayant accès au <code>ThreadLocal</code> pouvait remplacer sa valeur par <code>set()</code>, et devait prévoir son retrait par <code>remove()</code>. <code>ScopedValue</code> ne propose pas de <code>set()</code> : il établit une liaison pour la durée de <code>call()</code> ou <code>run()</code>, puis restaure automatiquement l’état précédent. Une portée imbriquée peut établir une autre liaison temporaire ; l’objet transporté, lui, n’est pas rendu immuable. Le test d’absence de liaison reste utile pour vérifier le contrat du traitement.</p>
+<p><strong>Réponses au débriefing</strong> :</p>
+<ul>
+<li>La valeur était posée dans le thread appelant, puis lue dans un autre.</li>
+<li>Le <code>finally</code> qui appelait <code>remove()</code>, et le cas « absent » dans la méthode appelée.</li>
+<li>Non : c&#39;est le changement de thread qui compte, virtuel ou non.</li>
+<li>Le code ayant accès au <code>ThreadLocal</code> pouvait remplacer sa valeur par <code>set()</code>, et devait prévoir son retrait par <code>remove()</code>. <code>ScopedValue</code> ne propose pas de <code>set()</code> : il établit une liaison pour la durée de <code>call()</code> ou <code>run()</code>, puis restaure automatiquement l’état précédent. Une portée imbriquée peut établir une autre liaison temporaire ; l’objet transporté, lui, n’est pas rendu immuable. Le test d’absence de liaison reste utile pour vérifier le contrat du traitement.</li>
+</ul>
 </div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---synthèse-des-nouveautés">TP - Synthèse des nouveautés</h1></div><div class="chapter-intro">
 <p>Une médiathèque recommande des livres à ses lecteurs, à partir de son catalogue et de celui d&#39;un partenaire. Ce TP rassemble dans un seul programme ce que la formation a montré : records et interface scellée, <code>switch</code> par pattern, threads virtuels, concurrence structurée et Gatherers.</p>
 <p>Le dossier contient quatre fichiers :</p>

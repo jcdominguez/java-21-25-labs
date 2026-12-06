@@ -1,0 +1,12 @@
+{
+  "lang": "fr",
+  "pageTitle": "Guide stagiaire - Nouveautés Java 21 à 25",
+  "brandKicker": "Formation",
+  "brandName": "Java 21 à 25",
+  "brandSub": "Guide stagiaire",
+  "eyebrow": "Guide stagiaire",
+  "heading": "Nouveautés Java 21 à 25",
+  "lede": "Guide à suivre pendant la séance ou à rejouer seul ensuite. Il présente les mécanismes dans l'ordre de la formation et porte les manipulations de chaque TP, avec le code à copier dans l'étape qui l'emploie ; quand un TP fait écrire le code, son corrigé se trouve à la fin du chapitre.",
+  "navDepth": 2,
+  "hideLeadingCalloutTitles": ["Guide stagiaire"]
+}

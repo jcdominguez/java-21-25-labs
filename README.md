@@ -4,7 +4,7 @@ Ce dépôt accompagne la formation « Nouveautés Java 21 à 25 ». Il contient 
 
 ## Commencer ici
 
-Le [Guide stagiaire](GUIDE.md) constitue le parcours principal. Il suit les TP dans l'ordre de la formation, donne les consignes détaillées, et place le corrigé de chaque TP à la fin de son chapitre.
+Le [Guide stagiaire](https://jcdominguez.github.io/java-21-25-labs/GUIDE.html) constitue le parcours principal. Il suit les TP dans l'ordre de la formation, donne les consignes détaillées, et place le corrigé de chaque TP à la fin de son chapitre.
 
 Cloner le dépôt :
 
@@ -18,7 +18,7 @@ Entrer dans le dossier :
 cd java-21-25-labs
 ```
 
-Ouvrir ensuite [le Guide](GUIDE.md) et commencer par sa section « Avant de commencer ».
+Ouvrir ensuite [le Guide](https://jcdominguez.github.io/java-21-25-labs/GUIDE.html) et commencer par sa section « Avant de commencer ».
 
 ## Prérequis
 
@@ -43,7 +43,7 @@ Les deux commandes doivent annoncer une version 25.
 ## Organisation du dépôt
 
 ```text
-GUIDE.md    parcours autonome, énoncés et corrigés
+GUIDE.html  parcours autonome, énoncés et corrigés
 exercices/  code de départ, organisé par sujet
 solutions/  résultats de référence
 demos/      exemples courts exécutables
