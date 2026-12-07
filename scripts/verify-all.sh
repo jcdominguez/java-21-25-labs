@@ -91,9 +91,6 @@ compile_starter "$REPO_DIR/exercices/variables-anonymes" \
 compile_starter "$REPO_DIR/exercices/programmation-orientee-donnees" \
   "training.journal.JournalTest" \
   "Décrire une connexion"
-compile_starter "$REPO_DIR/exercices/gatherers-finisher" \
-  "training.cours.CoursTest" \
-  "Cumuler les volumes jour après jour"
 compile_starter "$REPO_DIR/exercices/verrou-et-attente" \
   "training.guichet.GuichetTest" \
   "Traiter les 100 demandes en moins d'une seconde"
@@ -105,7 +102,6 @@ compile_and_run "$REPO_DIR/solutions/switch-type-ouvert" "training.tableau.Affic
 compile_and_run "$REPO_DIR/solutions/table-sequencee" "training.historique.HistoriqueTest"
 compile_and_run "$REPO_DIR/solutions/variables-anonymes" "training.config.ConfigurationTest"
 compile_and_run "$REPO_DIR/solutions/programmation-orientee-donnees" "training.journal.JournalTest"
-compile_and_run "$REPO_DIR/solutions/gatherers-finisher" "training.cours.CoursTest"
 compile_and_run "$REPO_DIR/solutions/verrou-et-attente" "training.guichet.GuichetTest"
 
 # La solution de la synthèse utilise la concurrence structurée, en preview dans Java 25.

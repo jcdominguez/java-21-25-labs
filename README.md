@@ -70,7 +70,6 @@ Chaque exercice est indépendant. Il n'existe ni application globale, ni base de
 | `table-sequencee` | `SequencedMap` | Compilateur puis test |
 | `variables-anonymes` | Variables et patterns anonymes | Relecture puis test |
 | `programmation-orientee-donnees` | Types scellés, record patterns, constructeur compact | Test puis compilateur |
-| `gatherers-finisher` | Gatherers du JDK, finisher | Test de comportement |
 | `verrou-et-attente` | Verrou tenu pendant une attente | Résultat et durée mesurée |
 | `synthese` | Synthèse, dont la concurrence structurée (preview) | Test de comportement et relecture |
 

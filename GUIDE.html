@@ -49,7 +49,6 @@ h3{font-size:14px;font-weight:600;color:var(--ink-2);margin:20px 0 8px}h4{font-s
 <details class="nav-sec" open><summary><a href="#tp---variables-anonymes">TP - Variables anonymes</a></summary><ul><li><a href="#étape-1-une-exception-dont-on-nutilise-rien">Étape 1, une exception dont on n&#39;utilise rien</a></li><li><a href="#étape-2-un-paramètre-de-lambda-inutilisé">Étape 2, un paramètre de lambda inutilisé</a></li><li><a href="#étape-3-la-clé-dune-ligne">Étape 3, la clé d&#39;une ligne</a></li><li><a href="#corrigé---tp---variables-anonymes">Corrigé - TP - Variables anonymes</a></li></ul></details>
 <details class="nav-sec" open><summary><a href="#tp---programmation-orientée-données">TP - Programmation orientée données</a></summary><ul><li><a href="#étape-1-décrire-un-événement">Étape 1, décrire un événement</a></li><li><a href="#étape-2-totaliser-les-minutes">Étape 2, totaliser les minutes</a></li><li><a href="#étape-3-refuser-la-donnée-invalide">Étape 3, refuser la donnée invalide</a></li><li><a href="#étape-4-constater-ce-que-la-fermeture-protège">Étape 4, constater ce que la fermeture protège</a></li><li><a href="#corrigé---tp---programmation-orientée-données">Corrigé - TP - Programmation orientée données</a></li></ul></details>
 <details class="nav-sec" open><summary><a href="#tp---stream-gatherers">TP - Stream Gatherers</a></summary><ul><li><a href="#regrouper-sans-quitter-le-stream">Regrouper sans quitter le Stream</a></li><li><a href="#utiliser-les-opérations-fournies">Utiliser les opérations fournies</a></li><li><a href="#garder-le-premier-relevé-de-chaque-capteur">Garder le premier relevé de chaque capteur</a></li><li><a href="#arrêter-le-flux-avant-la-fin">Arrêter le flux avant la fin</a></li><li><a href="#corrigé---tp---stream-gatherers">Corrigé - TP - Stream Gatherers</a></li></ul></details>
-<details class="nav-sec" open><summary><a href="#tp---gatherers-du-jdk-et-finisher">TP - Gatherers du JDK et finisher</a></summary><ul><li><a href="#étape-1-remplacer-les-boucles-par-une-fenêtre-glissante">Étape 1, remplacer les boucles par une fenêtre glissante</a></li><li><a href="#étape-2-cumuler-les-volumes">Étape 2, cumuler les volumes</a></li><li><a href="#étape-3-regrouper-les-jours-de-même-tendance">Étape 3, regrouper les jours de même tendance</a></li><li><a href="#corrigé---tp---gatherers-du-jdk-et-finisher">Corrigé - TP - Gatherers du JDK et finisher</a></li></ul></details>
 <details class="nav-sec" open><summary><a href="#tp---threads-virtuels">TP - Threads virtuels</a></summary><ul><li><a href="#corrigé---tp---threads-virtuels">Corrigé - TP - Threads virtuels</a></li></ul></details>
 <details class="nav-sec" open><summary><a href="#tp---verrou-et-attente">TP - Verrou et attente</a></summary><ul><li><a href="#étape-1-expliquer-la-mesure">Étape 1, expliquer la mesure</a></li><li><a href="#étape-2-sortir-lattente-du-verrou">Étape 2, sortir l&#39;attente du verrou</a></li><li><a href="#corrigé---tp---verrou-et-attente">Corrigé - TP - Verrou et attente</a></li></ul></details>
 <details class="nav-sec" open><summary><a href="#tp---scoped-values">TP - Scoped Values</a></summary><ul><li><a href="#comprendre-avant-de-passer-aux-tâches-concurrentes">Comprendre avant de passer aux tâches concurrentes</a></li><li><a href="#solution-1-threadlocal-enregistrer-puis-retirer">Solution 1 : ThreadLocal, enregistrer puis retirer</a></li><li><a href="#solution-2-scoped-values-limiter-la-liaison-à-lappel">Solution 2 : Scoped Values, limiter la liaison à l&#39;appel</a></li><li><a href="#comparer-le-même-besoin">Comparer le même besoin</a></li><li><a href="#appliquer-le-concept-à-lexercice">Appliquer le concept à l’exercice</a></li><li><a href="#corrigé---tp---scoped-values">Corrigé - TP - Scoped Values</a></li></ul></details>
@@ -945,8 +944,45 @@ Stream.of(1, 2, 3, 4, 5).gather(Gatherers.scan(() -&gt; 0, Integer::sum).andThen
 ÉCHEC Conserver l&#39;ordre de rencontre des capteurs
 OK    Découper en fenêtres fixes de deux valeurs
 2 vérification(s) en échec</code></pre></div>
-<p>Le gatherer <code>premierPar(cle)</code> pousse aujourd&#39;hui tout ce qu&#39;il reçoit. Il lui manque un <strong>état privé</strong> : l&#39;ensemble des clés déjà rencontrées.</p>
-<p>Dans <code>premierPar</code>, <code>T</code> désigne le type de l&#39;élément et <code>K</code> celui de sa clé ; <code>cle.apply(element)</code> extrait ici le capteur. Ajoutez les imports <code>java.util.Set</code> et <code>java.util.HashSet</code>, puis remplacez le corps de cette méthode. Conservez les méthodes de pipeline et les tests.</p>
+<p>Le gatherer <code>premierPar(cle)</code> pousse aujourd&#39;hui tout ce qu&#39;il reçoit. Il lui manque un <strong>état privé</strong> : l&#39;ensemble des clés déjà rencontrées. Cet état vous est fourni.</p>
+<p>Remplacez le contenu de <code>src/training/releves/SerieDeReleves.java</code> par :</p>
+<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="cGFja2FnZSB0cmFpbmluZy5yZWxldmVzOwoKaW1wb3J0IGphdmEudXRpbC5IYXNoU2V0OwppbXBvcnQgamF2YS51dGlsLkxpc3Q7CmltcG9ydCBqYXZhLnV0aWwuU2V0OwppbXBvcnQgamF2YS51dGlsLmZ1bmN0aW9uLkZ1bmN0aW9uOwppbXBvcnQgamF2YS51dGlsLnN0cmVhbS5HYXRoZXJlcjsKaW1wb3J0IGphdmEudXRpbC5zdHJlYW0uR2F0aGVyZXJzOwoKZmluYWwgY2xhc3MgU2VyaWVEZVJlbGV2ZXMgewoKICAgIExpc3Q8UmVsZXZlPiBwcmVtaWVyUGFyQ2FwdGV1cihMaXN0PFJlbGV2ZT4gcmVsZXZlcykgewogICAgICAgIHJldHVybiByZWxldmVzLnN0cmVhbSgpCiAgICAgICAgICAgICAgICAuZ2F0aGVyKHByZW1pZXJQYXIoUmVsZXZlOjpjYXB0ZXVyKSkKICAgICAgICAgICAgICAgIC50b0xpc3QoKTsKICAgIH0KCiAgICBMaXN0PExpc3Q8SW50ZWdlcj4+IGZlbmV0cmVzKExpc3Q8SW50ZWdlcj4gdmFsZXVycywgaW50IHRhaWxsZSkgewogICAgICAgIHJldHVybiB2YWxldXJzLnN0cmVhbSgpCiAgICAgICAgICAgICAgICAuZ2F0aGVyKEdhdGhlcmVycy53aW5kb3dGaXhlZCh0YWlsbGUpKQogICAgICAgICAgICAgICAgLnRvTGlzdCgpOwogICAgfQoKICAgIHN0YXRpYyA8VCwgSz4gR2F0aGVyZXI8VCwgPywgVD4gcHJlbWllclBhcihGdW5jdGlvbjw/IHN1cGVyIFQsID8gZXh0ZW5kcyBLPiBjbGUpIHsKICAgICAgICBmaW5hbCBjbGFzcyBFdGF0IHsKICAgICAgICAgICAgcHJpdmF0ZSBmaW5hbCBTZXQ8Sz4gdnVlcyA9IG5ldyBIYXNoU2V0PD4oKTsKICAgICAgICB9CgogICAgICAgIHJldHVybiBHYXRoZXJlci5vZlNlcXVlbnRpYWwoCiAgICAgICAgICAgICAgICBFdGF0OjpuZXcsCiAgICAgICAgICAgICAgICAoZXRhdCwgZWxlbWVudCwgYXZhbCkgLT4gYXZhbC5wdXNoKGVsZW1lbnQpIC8vIMOAIGNvbXBsw6l0ZXIgZW4gc3VpdmFudCBsZSBHdWlkZS4KICAgICAgICApOwogICAgfQp9">Copier</button></div><pre><code class="language-java">package training.releves;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Gatherer;
+import java.util.stream.Gatherers;
+
+final class SerieDeReleves {
+
+    List&lt;Releve&gt; premierParCapteur(List&lt;Releve&gt; releves) {
+        return releves.stream()
+                .gather(premierPar(Releve::capteur))
+                .toList();
+    }
+
+    List&lt;List&lt;Integer&gt;&gt; fenetres(List&lt;Integer&gt; valeurs, int taille) {
+        return valeurs.stream()
+                .gather(Gatherers.windowFixed(taille))
+                .toList();
+    }
+
+    static &lt;T, K&gt; Gatherer&lt;T, ?, T&gt; premierPar(Function&lt;? super T, ? extends K&gt; cle) {
+        final class Etat {
+            private final Set&lt;K&gt; vues = new HashSet&lt;&gt;();
+        }
+
+        return Gatherer.ofSequential(
+                Etat::new,
+                (etat, element, aval) -&gt; aval.push(element) // À compléter en suivant le Guide.
+        );
+    }
+}</code></pre></div>
+<p><code>Etat</code> est une classe déclarée dans la méthode <code>premierPar</code> : elle peut ainsi employer le type <code>K</code> de la méthode. Son champ <code>vues</code> est l&#39;ensemble des clés déjà rencontrées. <code>Etat::new</code> est l&#39;initializer : il crée un état neuf, donc un ensemble vide.</p>
+<p>Relancez les deux commandes : la sortie ne change pas. L&#39;état existe, mais l&#39;integrator ne s&#39;en sert pas encore.</p>
+<p>Dans <code>premierPar</code>, <code>T</code> désigne le type de l&#39;élément et <code>K</code> celui de sa clé ; <code>cle.apply(element)</code> extrait ici le capteur. Il vous reste à écrire l&#39;integrator, la lambda marquée <code>// À compléter en suivant le Guide.</code>, sans toucher au reste du fichier.</p>
 <p>Les rôles se rattachent à l&#39;algorithme :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1015,7 +1051,7 @@ Stream.iterate(1, n -&gt; n + 1).gather(Gatherer.ofSequential(Gatherer.Integrato
 <p><a href="solutions/stream-gatherers/">Solution complète dans le dépôt</a></p>
 <p><strong>Emplacement</strong> : <code>src/training/releves/SerieDeReleves.java</code>, depuis <code>exercices/stream-gatherers</code>. Les fragments ci-dessous remplacent les éléments nommés ; conservez le reste du fichier. Pour relancer la vérification, utilisez les commandes du début du chapitre. Pour tester directement la solution fournie, revenez à la racine, entrez dans <code>solutions/stream-gatherers</code>, puis utilisez les mêmes commandes.</p>
 <p>L&#39;état est créé par l&#39;initializer, et il appartient à <strong>une évaluation du pipeline</strong>, jamais au code appelant. C&#39;est ce qui rend le gatherer réutilisable sans partager d&#39;état entre deux appels.</p>
-<p>Ajoutez <code>import java.util.Set;</code> et <code>import java.util.HashSet;</code> aux imports existants. Remplacez uniquement la méthode <code>premierPar</code> par le bloc suivant.</p>
+<p>Remplacez la méthode <code>premierPar</code> par le bloc suivant. Par rapport au code fourni, seule la lambda de l&#39;integrator change.</p>
 <div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="c3RhdGljIDxULCBLPiBHYXRoZXJlcjxULCA/LCBUPiBwcmVtaWVyUGFyKEZ1bmN0aW9uPD8gc3VwZXIgVCwgPyBleHRlbmRzIEs+IGNsZSkgewogICAgZmluYWwgY2xhc3MgRXRhdCB7CiAgICAgICAgcHJpdmF0ZSBmaW5hbCBTZXQ8Sz4gdnVlcyA9IG5ldyBIYXNoU2V0PD4oKTsKICAgIH0KCiAgICByZXR1cm4gR2F0aGVyZXIub2ZTZXF1ZW50aWFsKAogICAgICAgICAgICBFdGF0OjpuZXcsCiAgICAgICAgICAgIChldGF0LCBlbGVtZW50LCBhdmFsKSAtPiB7CiAgICAgICAgICAgICAgICBpZiAoZXRhdC52dWVzLmFkZChjbGUuYXBwbHkoZWxlbWVudCkpKSB7CiAgICAgICAgICAgICAgICAgICAgcmV0dXJuIGF2YWwucHVzaChlbGVtZW50KTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHJldHVybiB0cnVlOwogICAgICAgICAgICB9CiAgICApOwp9">Copier</button></div><pre><code class="language-java">static &lt;T, K&gt; Gatherer&lt;T, ?, T&gt; premierPar(Function&lt;? super T, ? extends K&gt; cle) {
     final class Etat {
         private final Set&lt;K&gt; vues = new HashSet&lt;&gt;();
@@ -1039,103 +1075,6 @@ Stream.iterate(1, n -&gt; n + 1).gather(Gatherer.ofSequential(Gatherer.Integrato
 <li>Non : chaque évaluation repart d&#39;un ensemble vide.</li>
 <li><code>ofSequential</code> convient à cette implémentation, qui mémorise les clés et transmet les relevés dans l&#39;ordre de lecture. Une stratégie parallèle demanderait un état et un <strong>combiner</strong> adaptés à la règle du premier relevé ; fusionner simplement les ensembles de clés ne suffit pas à corriger des relevés déjà transmis. Préserver l&#39;ordre n&#39;interdit pas en soi le parallélisme. Voir le <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html">contrat de Gatherer</a>.</li>
 </ul>
-</div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---gatherers-du-jdk-et-finisher">TP - Gatherers du JDK et finisher</h1></div><div class="chapter-intro">
-<p><code>Cours</code> porte les chiffres quotidiens d&#39;une action : cours de clôture, volumes échangés, variations d&#39;un jour à l&#39;autre. Une méthode existe déjà, écrite avant Java 24 ; deux sont à écrire. Les chiffres sont fournis par le test.</p>
-<p>Le TP « Stream Gatherers » a pratiqué <code>windowFixed</code> et un Gatherer sans finisher. Celui-ci pratique <code>windowSliding</code>, <code>scan</code>, et un Gatherer qui ne peut pas se passer de son finisher.</p>
-<p>Depuis la racine du dépôt :</p>
-<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="Y2QgZXhlcmNpY2VzL2dhdGhlcmVycy1maW5pc2hlcg==">Copier</button></div><pre class="cmd"><code>cd exercices/gatherers-finisher</code></pre></div>
-<p><strong>Fichier à modifier</strong> : <code>src/training/cours/Cours.java</code>.</p>
-<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YWMgLWQgb3V0IHNyYy90cmFpbmluZy9jb3Vycy8qLmphdmEgdGVzdC90cmFpbmluZy9jb3Vycy8qLmphdmE=">Copier</button></div><pre class="cmd"><code>javac -d out src/training/cours/*.java test/training/cours/*.java</code></pre></div>
-<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">shell</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="amF2YSAtY3Agb3V0IHRyYWluaW5nLmNvdXJzLkNvdXJzVGVzdA==">Copier</button></div><pre class="cmd"><code>java -cp out training.cours.CoursTest</code></pre></div>
-<p>Au premier lancement :</p>
-<div class="output-shell"><pre class="output"><code>OK    Calculer les moyennes glissantes sur deux jours
-ÉCHEC Cumuler les volumes jour après jour
-ÉCHEC Regrouper les jours consécutifs de même tendance
-OK    Ne rien produire pour une période vide
-2 vérification(s) en échec</code></pre></div>
-<p>La première ligne sert de filet pour l&#39;étape 1. La dernière passe dès le départ : une liste vide est justement la réponse attendue pour une période vide.</p>
-</div><div class="section"><div class="section-header"><h2 id="étape-1-remplacer-les-boucles-par-une-fenêtre-glissante">Étape 1, remplacer les boucles par une fenêtre glissante</h2></div><div class="section-body">
-<p>Réécrivez <code>moyennesGlissantes</code> : <code>gather(Gatherers.windowSliding(jours))</code>, puis transformez chaque fenêtre en sa moyenne. La première ligne doit rester <code>OK</code>.</p>
-</div></div><div class="section"><div class="section-header"><h2 id="étape-2-cumuler-les-volumes">Étape 2, cumuler les volumes</h2></div><div class="section-body">
-<p>Écrivez <code>volumesCumules</code> avec <code>gather(Gatherers.scan(() -&gt; 0, Integer::sum))</code>, qui émet le total à chaque élément.</p>
-</div></div><div class="section"><div class="section-header"><h2 id="étape-3-regrouper-les-jours-de-même-tendance">Étape 3, regrouper les jours de même tendance</h2></div><div class="section-body">
-<p>Une variation positive ou nulle est une hausse. Une hausse qui suit une hausse reste dans la même série ; une baisse qui suit une hausse ouvre une nouvelle série, et inversement.</p>
-<p>Écrivez <code>series</code> avec un Gatherer construit par <code>Gatherer.ofSequential(initializer, integrator, finisher)</code> :</p>
-<ul>
-<li>l&#39;<strong>initializer</strong> crée l&#39;état : la série en cours, une liste vide ;</li>
-<li>l&#39;<strong>integrator</strong> reçoit chaque variation : si la série n&#39;est pas vide et que la tendance change, il émet une copie de la série vers l&#39;aval, puis la vide ; il ajoute ensuite la variation à la série et renvoie <code>true</code> ;</li>
-<li>le <strong>finisher</strong> est appelé une fois, en fin d&#39;entrée : il émet la série en cours si elle n&#39;est pas vide.</li>
-</ul>
-<aside class="callout note"><div class="callout-head"><span class="callout-kind">Note</span><span class="callout-title">Question : que se passe-t-il sans finisher ?</span></div><p>La dernière série n&#39;est jamais émise, puisqu&#39;aucun changement de tendance ne la ferme. La vérification de regroupement échoue alors : il manque la série <code>[2.0]</code>.</p>
-</aside>
-<p><strong>Algorithme en français</strong> : une fenêtre glissante pour les moyennes, un cumul pour les volumes, et un Gatherer qui garde la série en cours, la ferme à chaque changement de tendance et émet la dernière en fin d&#39;entrée.</p>
-<p><strong>Avant de continuer</strong> : la dernière ligne doit afficher <code>Gatherers du JDK et finisher : exercice validé</code>. Expliquez pourquoi <code>series</code> a besoin d&#39;un finisher alors que le Gatherer du TP « Stream Gatherers » s&#39;en passait.</p>
-<aside class="callout tip"><div class="callout-head"><span class="callout-kind">Conseil</span><span class="callout-title">Ce qu&#39;il faut retenir</span></div>
-<ul>
-<li><code>windowSliding</code> produit des fenêtres qui se chevauchent ; <code>scan</code> émet un résultat intermédiaire à chaque élément.</li>
-<li>Un Gatherer qui accumule des éléments avant de les émettre doit vider son état dans le finisher.</li>
-<li>Le finisher n&#39;est appelé qu&#39;une fois, après le dernier élément.</li>
-</ul>
-</aside>
-<p>Source : <a href="https://openjdk.org/jeps/485">JEP 485, Stream Gatherers</a>.</p>
-</div></div><div class="section"><div class="section-header"><h2 id="corrigé---tp---gatherers-du-jdk-et-finisher">Corrigé - TP - Gatherers du JDK et finisher</h2></div><div class="section-body">
-<p><a href="solutions/gatherers-finisher/">Solution complète dans le dépôt</a></p>
-<p><strong>Emplacement</strong> : <code>src/training/cours/Cours.java</code>, depuis <code>exercices/gatherers-finisher</code>. Le bloc ci-dessous remplace le fichier entier. Pour relancer la vérification, utilisez les commandes du début du chapitre.</p>
-<h3 id="coursjava">Cours.java</h3>
-<div class="code-block"><div class="code-block-title"><span class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></span><span class="code-lang">java</span><button class="copy-button" type="button" aria-label="Copier ce bloc" data-copy-source="cGFja2FnZSB0cmFpbmluZy5jb3VyczsKCmltcG9ydCBqYXZhLnV0aWwuQXJyYXlMaXN0OwppbXBvcnQgamF2YS51dGlsLkxpc3Q7CmltcG9ydCBqYXZhLnV0aWwuc3RyZWFtLkdhdGhlcmVyOwppbXBvcnQgamF2YS51dGlsLnN0cmVhbS5HYXRoZXJlcnM7CgovLy8gTGVzIGNoaWZmcmVzIHF1b3RpZGllbnMgZCd1bmUgYWN0aW9uIDogY291cnMgZGUgY2zDtHR1cmUsIHZvbHVtZXMgw6ljaGFuZ8OpcywKLy8vIHZhcmlhdGlvbnMgZCd1biBqb3VyIMOgIGwnYXV0cmUuCmZpbmFsIGNsYXNzIENvdXJzIHsKCiAgICBzdGF0aWMgTGlzdDxEb3VibGU+IG1veWVubmVzR2xpc3NhbnRlcyhMaXN0PERvdWJsZT4gY291cnMsIGludCBqb3VycykgewogICAgICAgIHJldHVybiBjb3Vycy5zdHJlYW0oKQogICAgICAgICAgICAgICAgLmdhdGhlcihHYXRoZXJlcnMud2luZG93U2xpZGluZyhqb3VycykpCiAgICAgICAgICAgICAgICAubWFwKGZlbmV0cmUgLT4gZmVuZXRyZS5zdHJlYW0oKQogICAgICAgICAgICAgICAgICAgICAgICAubWFwVG9Eb3VibGUoRG91YmxlOjpkb3VibGVWYWx1ZSkKICAgICAgICAgICAgICAgICAgICAgICAgLmF2ZXJhZ2UoKQogICAgICAgICAgICAgICAgICAgICAgICAub3JFbHNlVGhyb3coKSkKICAgICAgICAgICAgICAgIC50b0xpc3QoKTsKICAgIH0KCiAgICBzdGF0aWMgTGlzdDxJbnRlZ2VyPiB2b2x1bWVzQ3VtdWxlcyhMaXN0PEludGVnZXI+IHZvbHVtZXMpIHsKICAgICAgICByZXR1cm4gdm9sdW1lcy5zdHJlYW0oKQogICAgICAgICAgICAgICAgLmdhdGhlcihHYXRoZXJlcnMuc2NhbigoKSAtPiAwLCBJbnRlZ2VyOjpzdW0pKQogICAgICAgICAgICAgICAgLnRvTGlzdCgpOwogICAgfQoKICAgIHN0YXRpYyBMaXN0PExpc3Q8RG91YmxlPj4gc2VyaWVzKExpc3Q8RG91YmxlPiB2YXJpYXRpb25zKSB7CiAgICAgICAgcmV0dXJuIHZhcmlhdGlvbnMuc3RyZWFtKCkKICAgICAgICAgICAgICAgIC5nYXRoZXIobWVtZVRlbmRhbmNlKCkpCiAgICAgICAgICAgICAgICAudG9MaXN0KCk7CiAgICB9CgogICAgLy8vIMOJdGF0IDogbGEgc8OpcmllIGVuIGNvdXJzLiBMJ2ludGVncmF0b3IgbGEgZmVybWUgcXVhbmQgbGEgdGVuZGFuY2UKICAgIC8vLyBjaGFuZ2UgOyBsZSBmaW5pc2hlciDDqW1ldCBsYSBkZXJuacOocmUsIHF1J2F1Y3VuIGNoYW5nZW1lbnQgbmUgZmVybWUuCiAgICBwcml2YXRlIHN0YXRpYyBHYXRoZXJlcjxEb3VibGUsID8sIExpc3Q8RG91YmxlPj4gbWVtZVRlbmRhbmNlKCkgewogICAgICAgIHJldHVybiBHYXRoZXJlci5vZlNlcXVlbnRpYWwoCiAgICAgICAgICAgICAgICAoKSAtPiBuZXcgQXJyYXlMaXN0PERvdWJsZT4oKSwKICAgICAgICAgICAgICAgIChzZXJpZSwgdmFyaWF0aW9uLCBhdmFsKSAtPiB7CiAgICAgICAgICAgICAgICAgICAgaWYgKCFzZXJpZS5pc0VtcHR5KCkgJiYgKHNlcmllLmdldExhc3QoKSA+PSAwKSAhPSAodmFyaWF0aW9uID49IDApKSB7CiAgICAgICAgICAgICAgICAgICAgICAgIGF2YWwucHVzaChMaXN0LmNvcHlPZihzZXJpZSkpOwogICAgICAgICAgICAgICAgICAgICAgICBzZXJpZS5jbGVhcigpOwogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICBzZXJpZS5hZGQodmFyaWF0aW9uKTsKICAgICAgICAgICAgICAgICAgICByZXR1cm4gdHJ1ZTsKICAgICAgICAgICAgICAgIH0sCiAgICAgICAgICAgICAgICAoc2VyaWUsIGF2YWwpIC0+IHsKICAgICAgICAgICAgICAgICAgICBpZiAoIXNlcmllLmlzRW1wdHkoKSkgewogICAgICAgICAgICAgICAgICAgICAgICBhdmFsLnB1c2goTGlzdC5jb3B5T2Yoc2VyaWUpKTsKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9KTsKICAgIH0KfQ==">Copier</button></div><pre><code class="language-java">package training.cours;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Gatherer;
-import java.util.stream.Gatherers;
-
-/// Les chiffres quotidiens d&#39;une action : cours de clôture, volumes échangés,
-/// variations d&#39;un jour à l&#39;autre.
-final class Cours {
-
-    static List&lt;Double&gt; moyennesGlissantes(List&lt;Double&gt; cours, int jours) {
-        return cours.stream()
-                .gather(Gatherers.windowSliding(jours))
-                .map(fenetre -&gt; fenetre.stream()
-                        .mapToDouble(Double::doubleValue)
-                        .average()
-                        .orElseThrow())
-                .toList();
-    }
-
-    static List&lt;Integer&gt; volumesCumules(List&lt;Integer&gt; volumes) {
-        return volumes.stream()
-                .gather(Gatherers.scan(() -&gt; 0, Integer::sum))
-                .toList();
-    }
-
-    static List&lt;List&lt;Double&gt;&gt; series(List&lt;Double&gt; variations) {
-        return variations.stream()
-                .gather(memeTendance())
-                .toList();
-    }
-
-    /// État : la série en cours. L&#39;integrator la ferme quand la tendance
-    /// change ; le finisher émet la dernière, qu&#39;aucun changement ne ferme.
-    private static Gatherer&lt;Double, ?, List&lt;Double&gt;&gt; memeTendance() {
-        return Gatherer.ofSequential(
-                () -&gt; new ArrayList&lt;Double&gt;(),
-                (serie, variation, aval) -&gt; {
-                    if (!serie.isEmpty() &amp;&amp; (serie.getLast() &gt;= 0) != (variation &gt;= 0)) {
-                        aval.push(List.copyOf(serie));
-                        serie.clear();
-                    }
-                    serie.add(variation);
-                    return true;
-                },
-                (serie, aval) -&gt; {
-                    if (!serie.isEmpty()) {
-                        aval.push(List.copyOf(serie));
-                    }
-                });
-    }
-}</code></pre></div>
-<p>Le test affiche alors quatre lignes <code>OK</code>. Le Gatherer du TP « Stream Gatherers » émettait chaque élément retenu au moment où il le recevait : rien ne restait dans son état à la fin.</p>
 </div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---threads-virtuels">TP - Threads virtuels</h1></div><div class="chapter-intro">
 <p><code>LotDeTaches</code> reçoit une liste d&#39;identifiants et exécute une tâche par identifiant. Chaque tâche attend 10 millisecondes, comme le ferait un appel réseau, puis rend son résultat.</p>
 <p>Depuis la racine du dépôt :</p>
@@ -1259,8 +1198,13 @@ final class Guichet {
 <p><strong>Réponse à l&#39;étape « Avant de continuer »</strong> : <code>traitees++</code> n&#39;est pas atomique. C&#39;est une lecture, une addition, puis une écriture : deux threads peuvent lire la même valeur, et l&#39;une des deux mises à jour est perdue. Le verrou reste, mais il ne protège plus que le compteur.</p>
 </div></div></section><section class="chapter"><div class="chapter-header"><span class="chapter-pill">CHAPITRE</span><h1 class="chapter-title" id="tp---scoped-values">TP - Scoped Values</h1></div><div class="section"><div class="section-header"><h2 id="comprendre-avant-de-passer-aux-tâches-concurrentes">Comprendre avant de passer aux tâches concurrentes</h2></div><div class="section-body">
 <p>Une requête porte l’identifiant <code>R-42</code>. Son traitement appelle plusieurs méthodes : <code>traiter()</code> → <code>enregistrer()</code> → <code>tracer()</code>. La dernière doit écrire <code>R-42:enregistrement</code>, pour qu’on retrouve les traces de cette requête.</p>
-<p>On peut passer l’identifiant en paramètre à chaque méthode : c’est une bonne solution quand le trajet reste simple. Avec de nombreux intermédiaires, cela leur impose parfois de recevoir et retransmettre une donnée qu’ils n’utilisent pas. Cette information qui accompagne l’opération s’appelle ici le <strong>contexte</strong>.</p>
-<p>Dans une application de commandes, les étapes vérifient le stock, calculent le prix et enregistrent la commande. Chaque message doit reprendre le bon identifiant. Un champ partagé contenant directement <code>R-42</code> pourrait être écrasé par une autre requête. Le besoin est que chaque traitement retrouve son information, puis cesse de l&#39;exposer quand il se termine.</p>
+<p>On peut passer l’identifiant en paramètre à chaque méthode, et c’est souvent la bonne solution : chaque signature montre ce dont la méthode dépend. Le paramètre ne passe plus dans deux cas :</p>
+<ul>
+<li><strong>la signature est imposée</strong> : si <code>enregistrer()</code> implémente l’interface d’une bibliothèque, on ne peut pas lui ajouter de paramètre ;</li>
+<li><strong>le besoin arrive après coup</strong> : si <code>tracer()</code> réclame l’identifiant plus tard, il faut modifier <code>traiter()</code>, <code>enregistrer()</code> et tous leurs appelants, qui ne s’en servent pas.</li>
+</ul>
+<p>Ce besoin existe déjà avec un seul thread : il vient de la chaîne d’appels, pas de la concurrence.</p>
+<p>Une contrainte s’y ajoute : une application traite plusieurs requêtes en même temps, chacune dans son propre thread. Un champ <code>static</code> contenant directement <code>R-42</code> serait écrasé par la requête <code>R-99</code>. Le besoin est donc que chaque traitement retrouve son information, puis cesse de l’exposer quand il se termine. Cette information qui accompagne le traitement s’appelle ici le <strong>contexte</strong>.</p>
 </div></div><div class="section"><div class="section-header"><h2 id="solution-1-threadlocal-enregistrer-puis-retirer">Solution 1 : ThreadLocal, enregistrer puis retirer</h2></div><div class="section-body">
 <p><code>ThreadLocal</code> offre un emplacement propre à chaque thread. Si le thread A y écrit <code>R-42</code> et le thread B <code>R-99</code>, chacun retrouve sa valeur avec <code>get()</code>, même en utilisant la même clé. Cette isolation ne transmet pas une valeur vers un autre thread et ne sécurise pas automatiquement un objet mutable partagé.</p>
 <p><strong>À essayer</strong> : depuis la racine du dépôt, créez <code>essais-guide/DemoThreadLocal.java</code> avec ce fichier complet :</p>
