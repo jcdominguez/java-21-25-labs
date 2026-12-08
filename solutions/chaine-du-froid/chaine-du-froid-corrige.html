@@ -1,0 +1,112 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chaîne du froid · Corrigé</title><style>body{max-width:52rem;margin:auto;padding:2rem;font:18px/1.55 system-ui;color:#172e37}h1,h2{color:#125965}section{border-top:1px solid #aac;padding:1rem 0}pre{background:#eef5f5;padding:1rem;overflow:auto}summary{cursor:pointer}</style><main><h1>Chaîne du froid · Corrigé</h1><p>Vous surveillez trois chambres froides. Prévenez le responsable qualité dès le troisième relevé consécutif au-dessus de 8 °C dans une chambre.</p><h2>Démarrer · JDK 25</h2><p>Ouvrez ce dossier dans votre IDE, sélectionnez le JDK 25 et lancez la méthode main de Atelier avec le numéro d’étape en argument. En terminal depuis ce dossier :</p><pre>javac -d out Atelier.java Capteurs.java Regles.java
+java -cp out Atelier 0</pre><p>Recompilez après chaque modification. Remplacez 0 par le mode demandé. Les lectures sont bornées pour que chaque démonstration se termine seule. Capteurs.java fournit les événements, les sources et la file de lecture. CF-1 et CF-2 répondent en une seconde, CF-3 en deux. Chaque événement fait avancer l’horloge simulée d’une minute.</p><section><h2>0 · Observer le capteur</h2><p>Lancez le mode 0. Repérez la chambre, la mesure et l’heure simulée. Comparez deux événements successifs avec le temps réellement écoulé.</p><p><strong>Vérification.</strong> Dix événements de CF-1, dont une ouverture puis une fermeture de porte.</p><p>Comparez avec Source.suivant.</p><details><summary>Exemple exécuté</summary><pre>Releve[chambre=CF-1, celsius=6.5, heure=10:00]
+PorteOuverte[chambre=CF-1, heure=10:01]
+Releve[chambre=CF-1, celsius=8.4, heure=10:02]
+Releve[chambre=CF-1, celsius=9.1, heure=10:03]
+Releve[chambre=CF-1, celsius=9.6, heure=10:04]
+Releve[chambre=CF-1, celsius=9.8, heure=10:05]
+PorteFermee[chambre=CF-1, heure=10:06]
+Releve[chambre=CF-1, celsius=7.2, heure=10:07]
+Releve[chambre=CF-1, celsius=8.6, heure=10:08]
+Releve[chambre=CF-1, celsius=8.9, heure=10:09]
+</pre></details></section><section><h2>1 · Écrire le journal qualité</h2><p>Dans Regles.decrire, rendez chaque événement lisible et marquez les relevés strictement supérieurs à 8 °C avec CHAUD. Faites vérifier par le compilateur que tous les types sont traités.</p><p><strong>Vérification.</strong> 10:02 CF-1 relevé 8.4 °C CHAUD</p><p>Essayez un switch avec des record patterns et une garde.</p><pre>    static String decrire(Evenement e) {
+        return switch(e) {
+            case Releve(var c,var t,var h) when t &gt; 8 -&gt; h+&quot; &quot;+c+&quot; relevé &quot;+t+&quot; °C CHAUD&quot;;
+            case Releve(var c,var t,var h) -&gt; h+&quot; &quot;+c+&quot; relevé &quot;+t+&quot; °C&quot;;
+            case PorteOuverte(var c,var h) -&gt; h+&quot; &quot;+c+&quot; porte ouverte&quot;;
+            case PorteFermee(var c,var h) -&gt; h+&quot; &quot;+c+&quot; porte fermée&quot;;
+            case Degivrage(var c,var h) -&gt; h+&quot; &quot;+c+&quot; dégivrage&quot;;
+        };
+    }</pre><details><summary>Exemple exécuté</summary><pre>10:00 CF-1 relevé 6.5 °C
+10:01 CF-1 porte ouverte
+10:02 CF-1 relevé 8.4 °C CHAUD
+10:03 CF-1 relevé 9.1 °C CHAUD
+10:04 CF-1 relevé 9.6 °C CHAUD
+10:05 CF-1 relevé 9.8 °C CHAUD
+10:06 CF-1 porte fermée
+10:07 CF-1 relevé 7.2 °C
+10:08 CF-1 relevé 8.6 °C CHAUD
+10:09 CF-1 relevé 8.9 °C CHAUD
+</pre></details></section><section><h2>2 · Détecter une série chaude</h2><p>Dans Regles.fenetres, produisez une alerte pour chaque groupe de trois relevés consécutifs chauds. Les portes et dégivrages sont transparents. Expliquez pourquoi quatre relevés chauds produisent deux alertes.</p><p><strong>Vérification.</strong> Trois fenêtres chaudes commencent à 10:02, 10:03 et 10:08.</p><p>Cherchez une fenêtre glissante dans Gatherers.</p><pre>    static Stream&lt;Alerte&gt; fenetres(Stream&lt;Evenement&gt; flux) {
+        return flux.filter(Releve.class::isInstance).map(Releve.class::cast)
+            .gather(Gatherers.windowSliding(3))
+            .filter(f -&gt; f.size()==3 &amp;&amp; f.stream().allMatch(r -&gt; r.celsius()&gt;8))
+            .map(f -&gt; new Alerte(f.getFirst().chambre(), f));
+    }</pre><details><summary>Exemple exécuté</summary><pre>ALERTE CF-1 : 8.4, 9.1, 9.6 °C depuis 10:02
+ALERTE CF-1 : 9.1, 9.6, 9.8 °C depuis 10:03
+ALERTE CF-1 : 8.6, 8.9, 9.3 °C depuis 10:08
+</pre></details></section><section><h2>3 · Découpler les trois capteurs</h2><p>Lancez le mode tours. Retrouvez les chambres d’origine des températures 8.2, 9.0 et 8.5. Chronométrez un tour. Dans Atelier.producteurs, utilisez l’exécuteur fourni pour que chaque source publie ses événements indépendamment. Relancez en mode 3.</p><p><strong>Vérification.</strong> CF-1 et CF-2 produisent environ deux événements chacune pendant que CF-3 en produit un.</p><p>Confiez une boucle de lecture à chaque tâche.</p><pre>    static void producteurs(List&lt;Source&gt; sources, ExecutorService executor, BlockingQueue&lt;Evenement&gt; file) {
+        for (var source : sources) executor.submit(() -&gt; {
+            while (!Thread.currentThread().isInterrupted()) file.add(source.suivant());
+        });
+    }</pre><details><summary>Exemple exécuté</summary><pre>10:00 CF-2 relevé 4.0 °C
+10:00 CF-1 relevé 6.5 °C
+10:00 CF-3 relevé 8.2 °C CHAUD
+10:01 CF-2 relevé 9.0 °C CHAUD
+10:01 CF-1 porte ouverte
+10:02 CF-1 relevé 8.4 °C CHAUD
+10:02 CF-2 dégivrage
+10:01 CF-3 relevé 8.5 °C CHAUD
+10:03 CF-2 relevé 4.2 °C
+10:03 CF-1 relevé 9.1 °C CHAUD
+10:04 CF-1 relevé 9.6 °C CHAUD
+10:04 CF-2 relevé 4.1 °C
+10:02 CF-3 relevé 8.8 °C CHAUD
+10:05 CF-1 relevé 9.8 °C CHAUD
+10:05 CF-2 relevé 8.7 °C CHAUD
+10:06 CF-2 relevé 4.3 °C
+10:06 CF-1 porte fermée
+10:03 CF-3 relevé 5.1 °C
+10:07 CF-1 relevé 7.2 °C
+10:07 CF-2 relevé 4.0 °C
+10:08 CF-2 relevé 4.4 °C
+10:08 CF-1 relevé 8.6 °C CHAUD
+10:04 CF-3 relevé 5.0 °C
+10:09 CF-1 relevé 8.9 °C CHAUD
+10:09 CF-2 relevé 4.2 °C
+10:10 CF-1 relevé 9.3 °C CHAUD
+10:10 CF-2 relevé 4.1 °C
+10:05 CF-3 relevé 4.9 °C
+10:11 CF-2 relevé 4.0 °C
+10:11 CF-1 relevé 6.8 °C
+10:12 CF-2 relevé 5.9 °C
+10:12 CF-1 relevé 5.6 °C
+10:06 CF-3 relevé 5.3 °C
+10:13 CF-2 relevé 4.3 °C
+10:13 CF-1 relevé 5.9 °C
+10:14 CF-1 relevé 3.8 °C
+10:14 CF-2 relevé 3.1 °C
+10:07 CF-3 relevé 5.2 °C
+10:15 CF-2 relevé 5.8 °C
+10:15 CF-1 relevé 6.4 °C
+10:16 CF-2 relevé 6.0 °C
+10:16 CF-1 relevé 4.5 °C
+</pre></details></section><section><h2>4 · Isoler les épisodes par chambre</h2><p>Dans Regles.episodes, complétez le traitement du Gatherer. Émettez dès le troisième relevé chaud de la même chambre, une seule fois jusqu’au prochain relevé à 8 °C ou moins. Une porte ou un dégivrage conserve la série.</p><p><strong>Vérification.</strong> CF-1 déclenche deux fois, CF-3 une fois et CF-2 jamais.</p><p>Gardez au plus trois relevés par chambre. Distinguez atteindre trois et rester à trois.</p><pre>    static Gatherer&lt;Evenement,?,Alerte&gt; episodes() {
+        return Gatherer.ofSequential(HashMap&lt;String,List&lt;Releve&gt;&gt;::new, (series,e,sortie) -&gt; {
+            return switch(e) {
+                case Releve r when r.celsius()&gt;8 -&gt; {
+                    var serie = series.computeIfAbsent(r.chambre(), k -&gt; new ArrayList&lt;&gt;());
+                    if (serie.size()==3) yield true;
+                    serie.add(r);
+                    yield serie.size()!=3 || sortie.push(new Alerte(r.chambre(),List.copyOf(serie)));
+                }
+                case Releve r -&gt; { series.remove(r.chambre()); yield true; }
+                case PorteOuverte _, PorteFermee _, Degivrage _ -&gt; true;
+            };
+        });
+    }</pre><details><summary>Exemple exécuté</summary><pre>ALERTE CF-1 : 8.4, 9.1, 9.6 °C depuis 10:02
+ALERTE CF-3 : 8.2, 8.5, 8.8 °C depuis 10:00
+ALERTE CF-1 : 8.6, 8.9, 9.3 °C depuis 10:08
+</pre></details></section><section><h2>5 · Afficher la dernière alerte en tête</h2><p>Dans Atelier.actualiser, affichez la dernière alerte connue de chaque chambre, dans l’ordre inverse de réception. Une nouvelle alerte pour une chambre déjà présente doit la faire remonter.</p><p><strong>Vérification.</strong> Chaque chambre occupe au plus une ligne. La dernière alerte reçue figure toujours en tête.</p><p>Explorez les opérations aux extrémités de SequencedMap.</p><pre>    static void actualiser(SequencedMap&lt;String,Alerte&gt; tableau, Alerte alerte) {
+        tableau.putLast(alerte.chambre(),alerte);
+        System.out.println(&quot;--- Tableau de bord ---&quot;);
+        tableau.reversed().values().forEach(System.out::println);
+    }</pre><details><summary>Exemple exécuté</summary><pre>--- Tableau de bord ---
+ALERTE CF-1 : 8.4, 9.1, 9.6 °C depuis 10:02
+--- Tableau de bord ---
+ALERTE CF-3 : 8.2, 8.5, 8.8 °C depuis 10:00
+ALERTE CF-1 : 8.4, 9.1, 9.6 °C depuis 10:02
+--- Tableau de bord ---
+ALERTE CF-1 : 8.6, 8.9, 9.3 °C depuis 10:08
+ALERTE CF-3 : 8.2, 8.5, 8.8 °C depuis 10:00
+</pre></details></section><h2>Bonus · 1 000 chambres</h2><p>Lancez Atelier avec les arguments 3 1000. Chaque source attend deux secondes. Expliquez comment votre programme conserve une tâche par capteur. L’ordre entre chambres peut varier.</p></main></html>
